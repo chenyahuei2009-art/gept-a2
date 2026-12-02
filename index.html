@@ -119,6 +119,8 @@ th{color:var(--mute);font-weight:400}
 .q.big{font-size:19px;line-height:1.5}
 .tr{margin:10px 0 0;color:var(--mute);font-size:15px}
 .rt{margin:0;font-weight:700}
+.blank{display:inline-block;border-bottom:2px solid var(--sky);padding:0 4px;font-weight:700;color:var(--sky)}
+.blank.bok{color:#1c8a4a;border-color:#1c8a4a}.blank.bno{color:var(--red);border-color:var(--red)}
 .text{white-space:pre-wrap;font:15px/1.6 Georgia,"Noto Sans TC",serif;background:var(--pale);border-radius:10px;padding:12px;margin:8px 0;overflow-wrap:anywhere}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
 .ghost{background:transparent;color:var(--ink);border:1px solid var(--line);padding:6px 14px}
@@ -228,6 +230,7 @@ textarea{width:100%;font:16px/1.5 inherit;font-family:inherit;margin-top:10px;pa
 </section>
 
 <script src="questions.js"></script>
+<script src="cloze.js"></script>
 <script src="app.js"></script>
 
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>

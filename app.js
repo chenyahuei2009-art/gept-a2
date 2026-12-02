@@ -23,14 +23,14 @@ const LEG2="第二段：說寫";
 const phaseOf=i=>i>N1?{name:LEG2}:(phases.find(p=>i>=p.from&&i<=p.to)||phases[0]);
 
 /* 每天的練習組合：[題型, 題數] */
-const PLAN={1:[["PIC",5]],2:[["VG",8]],3:[["QA",6]],4:[["RD",2]],5:[["DIA",3]],6:[["SAY",3],["ASK",2]],0:[["REV",8]]};
+const PLAN={1:[["PIC",5]],2:[["VG",5],["CLZ",1]],3:[["QA",6]],4:[["RD",2]],5:[["DIA",3]],6:[["SAY",3],["ASK",2]],0:[["REV",8]]};
 const PLAN2={1:[["SAY",4]],2:[["WR",4]],3:[["ASK",3]],4:[["PARA",1],["WR",2]],5:[["PICS",2],["ASK",1]],6:[["ASK",2],["SAY",2]],0:[["REV",6],["WR",2]]};
-const MIX=[["PIC",2],["QA",2],["DIA",2],["VG",3],["RD",1]];
-const LABEL={PIC:"看圖辨義",VG:"詞彙文法",QA:"問答",DIA:"對話與短文聽解",RD:"閱讀理解",SAY:"朗讀",ASK:"回答問題",WR:"句子寫作",PARA:"段落寫作",PICS:"看圖說話",REV:"錯題重做"};
+const MIX=[["PIC",2],["QA",2],["DIA",2],["VG",2],["CLZ",1],["RD",1]];
+const LABEL={PIC:"看圖辨義",VG:"詞彙文法",QA:"問答",DIA:"對話與短文聽解",RD:"閱讀理解",CLZ:"段落填空",SAY:"朗讀",ASK:"回答問題",WR:"句子寫作",PARA:"段落寫作",PICS:"看圖說話",REV:"錯題重做"};
 
 const tmpl={
 1:{t:"聽力日：看圖辨義",s:[["暖身","先讀每題的「圖」，猜猜會問什麼：人、動作、地點、時間"],["主練","完成下方5題看圖辨義：按播放，只用耳朵選"],["收尾","錯的題會自動進錯題本，看一眼聽錯的是哪個字"]]},
-2:{t:"閱讀日：詞彙與文法",s:[["暖身","大聲唸一遍下方第一題的句子"],["主練","完成下方8題詞彙文法，選完看解析"],["收尾","挑一個今天的文法點，造一句跟學生有關的句子"]]},
+2:{t:"閱讀日：詞彙與段落填空",s:[["暖身","先把下方短文從頭到尾讀一遍，不急著填"],["主練","完成5題詞彙文法和1篇段落填空，選完看解析"],["收尾","挑一個今天的文法點，造一句跟學生有關的句子"]]},
 3:{t:"聽力日：問答",s:[["暖身","聽第一題，先用自己的話回應一次"],["主練","完成下方6題問答：抓問句開頭的 What、When、Where、How"],["收尾","記住一個今天看到的「答非所問」陷阱"]]},
 4:{t:"閱讀日：看告示與短文",s:[["暖身","先看標題，猜這是哪一種文字：公告、信、廣告"],["主練","完成下方2篇閱讀：先看題目，再回文章找答案"],["收尾","圈一個你出國看過、但沒想過意思的字"]]},
 5:{t:"聽力日：對話與短文",s:[["暖身","先讀三題的題目，知道要聽什麼"],["主練","完成下方3段聽力：邊聽邊記數字、時間、地點"],["收尾","答完打開原文，對照沒聽出來的地方"]]},
@@ -64,7 +64,7 @@ function menu(i){
   if(i===idx(D(2027,9,1)))s2[0]=["今天先做","收信：說寫考試通知今天寄出，看清楚是哪一天、哪個時段"];
   return{t:m[0],s:s2,ph:LEG2,set:PLAN2[w]}}
  const m=tmpl[w];let s=m.s.map(x=>x.slice()),set=PLAN[w],t2=m.t;
- if(i===0){t2="起飛日：每種題型試一題";s=[["暖身","上全民英檢官網，看看初級的題型說明"],["主練","下方每種題型各有一題，全部試一次"],["收尾","哪一種最卡？那就是接下來要多練的"]];set=[["PIC",1],["VG",1],["QA",1],["DIA",1],["RD",1],["SAY",1]]}
+ if(i===0){t2="起飛日：每種題型試一題";s=[["暖身","上全民英檢官網，看看初級的題型說明"],["主練","下方每種題型各有一題，全部試一次"],["收尾","哪一種最卡？那就是接下來要多練的"]];set=[["PIC",1],["VG",1],["CLZ",1],["QA",1],["DIA",1],["RD",1],["SAY",1]]}
  if(i===idx(REG))s[0]=["今天先做","上官網報名6/13初級聽讀（報名到4/29），截圖存證"];
  if(i===idx(D(2027,4,22)))s[0]=["今天先做","確認已經報名6/13聽讀，4/29截止"];
  if(i===idx(D(2027,6,2)))s[0]=["今天先做","收信：官方今天以email寄出考試通知，確認考場"];
@@ -107,7 +107,7 @@ function say(parts){
    speechSynthesis.speak(u)})
  }catch(e){}
 }
-const letters=["A","B","C"];
+const letters=["A","B","C","D"];
 
 function choiceHTML(it,qi,opts,shown){
  const ord=order(it.key+":"+qi,opts.length),ans=(S.ans[sel]||{})[it.key+":"+qi];
@@ -123,6 +123,8 @@ function itemHTML(it,n){
  if(it.type==="QA")return`<div class="item">${head}<button class="play" data-play="qa" data-k="${esc(it.key)}">播放問句</button>${answered(0)?`<p class="tr">${esc(d[0])}</p>`:`<p class="note">只聽，不看問句。選出最合理的回應。</p>`}${choiceHTML(it,0,d[1],true)}${answered(0)&&d[2]?`<p class="fb">${esc(d[2])}</p>`:""}</div>`;
  if(it.type==="DIA")return`<div class="item">${head}<button class="play" data-play="dia" data-k="${esc(it.key)}">播放${d[0].length>1?"對話":"短文"}</button><p class="q">${esc(d[1])}</p>${choiceHTML(it,0,d[2],true)}${answered(0)?`<p class="tr">${d[0].map(l=>(d[0].length>1?l[0]+"：":"")+esc(l[1])).join("<br>")}</p>`:""}</div>`;
  if(it.type==="RD")return`<div class="item">${head}<p class="rt">${esc(d[0])}</p><pre class="text">${esc(d[1])}</pre>${d[2].map((q,qi)=>`<p class="q">${qi+1}. ${esc(q[0])}</p>${choiceHTML(it,qi,q[1],true)}`).join("")}</div>`;
+ if(it.type==="CLZ"){const txt=esc(d[1]).replace(/\[(\d)\]/g,(m,g)=>{const k=+g-1,v=a[it.key+":"+k];return v===undefined?`<span class="blank">(${g})</span>`:`<span class="blank ${v===0?"bok":"bno"}">(${g}) ${esc(d[2][k][0])}</span>`});
+  return`<div class="item">${head}<p class="rt">${esc(d[0])}</p><div class="text">${txt}</div>${d[2].map((o,qi)=>`<p class="q">(${qi+1})</p>${choiceHTML(it,qi,o,true)}${answered(qi)?`<p class="fb">${esc(d[3][qi])}</p>`:""}`).join("")}</div>`}
  if(it.type==="SAY")return`<div class="item">${head}<p class="q big">${esc(d)}</p><div class="row"><button class="play" data-play="say" data-k="${esc(it.key)}">聽示範</button>${rec(it)}${doneBtn(it,"唸好了")}</div></div>`;
  if(it.type==="ASK")return`<div class="item">${head}<p class="q big">${esc(d[0])}</p><div class="row"><button class="play" data-play="ask" data-k="${esc(it.key)}">聽問題</button>${rec(it)}${doneBtn(it,"看參考答案")}</div>${answered(0)?`<p class="fb">參考：${esc(d[1])}</p>`:""}</div>`;
  if(it.type==="PICS")return`<div class="item">${head}<div class="scene">圖：${esc(d[0])}</div><p class="note">用英文說3句話：誰、在哪裡、在做什麼。</p><div class="row">${rec(it)}${doneBtn(it,"看參考答案")}</div>${answered(0)?`<p class="fb">參考：${esc(d[2][0])}</p>`:""}</div>`;
@@ -137,7 +139,7 @@ const rec=it=>canRec?`<button class="ghost" data-rec="${esc(it.key)}">錄音</bu
 let items=[],t0=null,tick=null;
 function renderPractice(){
  items=itemsFor(sel);
- const qs=items.reduce((n,it)=>n+(it.type==="RD"?it.d[2].length:1),0);
+ const qs=items.reduce((n,it)=>n+(it.type==="RD"||it.type==="CLZ"?it.d[2].length:1),0);
  const a=S.ans[sel]||{},done=Object.keys(a).length;
  document.getElementById("pTitle").textContent=`${sel===todayI?"今日":fmt(at(sel))+" "}練習：${qs}題`;
  document.getElementById("pMeta").textContent=done>=qs?`全部完成，答對 ${Object.entries(a).filter(([k,v])=>v===0||v===-1).length} 題（說寫題以完成計）`:`已完成 ${done} / ${qs}`;
@@ -236,7 +238,7 @@ const ro=new ResizeObserver(renderRoute);ro.observe(route);
 function go(i){sel=Math.max(0,Math.min(N2,i));t0=null;clearInterval(tick);document.getElementById("tVal").textContent="0:00";try{speechSynthesis.cancel()}catch(e){}renderDay();renderGrid();renderPractice()}
 document.getElementById("left").textContent=Math.max(0,N1-idx(now));
 document.getElementById("phases").innerHTML=phases.map(p=>`<div class="phase"><h3>${p.name}</h3><div class="dt">${fmt(at(p.from))} 到 ${fmt(at(p.to))}</div><p>${p.txt}</p></div>`).join("");
-document.getElementById("week").innerHTML=[1,2,3,4,5,6,0].map(w=>`<div><b>週${wk[w]}</b>${tmpl[w].t.split("：")[1]}<br><span class="note">${PLAN[w].map(([k,n])=>k==="REV"?"錯題重做":LABEL[k]+n+(k==="RD"?"篇":"題")).join("、")}</span></div>`).join("");
+document.getElementById("week").innerHTML=[1,2,3,4,5,6,0].map(w=>`<div><b>週${wk[w]}</b>${tmpl[w].t.split("：")[1]}<br><span class="note">${PLAN[w].map(([k,n])=>k==="REV"?"錯題重做":LABEL[k]+n+(k==="RD"||k==="CLZ"?"篇":"題")).join("、")}</span></div>`).join("");
 document.getElementById("prev").onclick=()=>go(sel-1);
 document.getElementById("next").onclick=()=>go(sel+1);
 document.getElementById("goToday").onclick=()=>go(todayI);
