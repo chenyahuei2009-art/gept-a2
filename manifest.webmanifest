@@ -1,0 +1,16 @@
+{
+  "name": "每天十分鐘，飛到英檢初級",
+  "short_name": "英檢初級",
+  "description": "2027全民英檢初級備考：每日10分鐘菜單、今日一題、進度蓋章。",
+  "lang": "zh-Hant",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1f5fe0",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

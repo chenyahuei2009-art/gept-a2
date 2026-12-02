@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f5fe0">
+<meta name="description" content="以2027年6月13日全民英檢初級聽讀為目標，每天10分鐘的學習菜單。">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="英檢初級">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:title" content="每天十分鐘，飛到英檢初級">
+<meta property="og:description" content="2027全民英檢初級備考：每日10分鐘菜單、今日一題、進度蓋章。">
+<title>英檢初級登機證</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+html{-webkit-text-size-adjust:100%}:root{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+
+/* VOICE everyday, warm and steady
+   IDEA a boarding pass: she flies often; exam day is the landing, every 10-minute day is a stamp
+   PICTURE flight route band from today to 6/13 (聽讀) with a second leg to 9/11 (說寫), plane at today's position
+   COLOUR white ground, cobalt sky field, pale sky support, stamp red accent
+   TYPE Barlow Condensed for flight-board figures + Noto Sans TC
+   LAYOUT laptop: cobalt band with title + countdown left, route full width beneath; today's card and the stamp grid side by side. phone: stacked, route inside first screen */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1424);--ink:light-dark(#13202b,#e8eefb);--mute:light-dark(#536273,#9fb0c8);--sky:light-dark(#1f5fe0,#2c63d8);--pale:light-dark(#e4edff,#16233d);--line:light-dark(#c9d6ee,#2a3a5a);--red:#e0442b;--card:light-dark(#ffffff,#111c31)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--sky);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.2rem);padding-bottom:0}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end}
+h1{font-size:clamp(30px,4.6vw,48px);line-height:1.1;letter-spacing:-.02em;margin:0 0 8px;font-weight:900}
+.sub{margin:0;max-width:34em;color:#dce7ff}
+.count{text-align:right}
+.count b{display:block;font:800 clamp(64px,9vw,104px)/.9 "Barlow Condensed",sans-serif}
+.count span{color:#dce7ff;font-size:15px}
+.fig{position:relative;height:190px;margin-top:18px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+.pass{position:relative;overflow:hidden}
+.pass::after{content:"";position:absolute;top:0;bottom:0;right:92px;border-left:2px dashed var(--line)}
+.ph{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding-right:104px}
+.ph h2{margin:0;font-size:24px;line-height:1.2}
+.tag{display:inline-block;background:var(--pale);color:var(--sky);border-radius:99px;padding:2px 12px;font-size:14px;font-weight:700}
+.stub{position:absolute;top:22px;right:16px;width:66px;text-align:center;color:var(--mute);font-size:13px}
+.stub b{display:block;font:800 34px/1 "Barlow Condensed",sans-serif;color:var(--ink)}
+.steps{list-style:none;padding:0;margin:16px 0 0;padding-right:96px}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.steps label{display:flex;gap:10px;cursor:pointer}
+.steps input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--sky)}
+.min{font:800 22px/1.2 "Barlow Condensed",sans-serif;color:var(--sky);white-space:nowrap}
+.steps small{display:block;color:var(--mute);font-size:14px}
+.quiz{margin-top:14px;background:var(--pale);border-radius:12px;padding:16px;margin-right:96px}
+.quiz h3{margin:0 0 6px;font-size:17px}
+.opts{display:grid;gap:8px;margin-top:10px}
+button{font:inherit;cursor:pointer;border-radius:10px;min-height:44px}
+.opt{text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);padding:8px 14px}
+.opt:hover{border-color:var(--sky)}
+.opt.ok{border-color:#1c8a4a;background:color-mix(in srgb,#1c8a4a 14%,var(--card))}
+.opt.no{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,var(--card))}
+.play{background:var(--sky);color:#fff;border:0;padding:6px 16px;font-weight:700}
+.fb{margin:10px 0 0;font-size:15px}
+.nav{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.nav button{background:transparent;color:var(--ink);border:1px solid var(--line);padding:6px 14px}
+.stamp{position:absolute;right:14px;bottom:20px;width:74px;height:74px;border:3px solid var(--red);border-radius:50%;color:var(--red);display:grid;place-items:center;font-weight:900;transform:rotate(-14deg);font-size:15px;text-align:center;line-height:1.1}
+.grid{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:3px;margin-top:12px}
+.d{aspect-ratio:1;border-radius:4px;background:var(--pale);border:0;padding:0;min-height:0;font-size:0}
+.d.done{background:var(--sky)}
+.d.today{outline:2px solid var(--red);outline-offset:1px}
+.d.sel{box-shadow:inset 0 0 0 2px var(--ink)}
+.d.exam{background:var(--red)}
+.d.leg2{background:color-mix(in srgb,var(--red) 16%,var(--pale))}
+.d.leg2.done{background:var(--red)}
+.key{display:flex;gap:16px;flex-wrap:wrap;color:var(--mute);font-size:14px;margin-top:10px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.stats div{border-top:2px solid var(--ink);padding-top:6px;font-size:14px;color:var(--mute)}
+.stats b{display:block;font:800 30px/1.1 "Barlow Condensed",sans-serif;color:var(--ink)}
+h2.sec{font-size:28px;line-height:1.2;margin:0 0 6px;letter-spacing:-.01em}
+.lede{color:var(--mute);margin:0 0 20px;max-width:46em}
+.phases{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.phase{border-top:6px solid var(--sky);padding-top:10px}
+.phase:nth-child(5){border-color:var(--red)}
+.phase h3{margin:0;font-size:17px}
+.phase p{margin:6px 0 0;font-size:15px;color:var(--mute)}
+.phase .dt{color:var(--ink);font-weight:700;white-space:nowrap;font-size:14px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:24px}
+.week div{background:var(--pale);border-radius:10px;padding:10px;font-size:14px}
+.week b{display:block;color:var(--sky);font-size:15px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:400}
+.nw{white-space:nowrap}
+.v{color:#1c8a4a;font-weight:700}.c{color:var(--red);font-weight:700}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px}
+.note{font-size:14px;color:var(--mute)}
+.note a{color:var(--sky)}
+.ai{border:1px dashed var(--line);border-radius:10px;padding:10px 14px;font-size:14px;color:var(--mute);margin-top:20px}
+@media(max-width:900px){.main,.two{grid-template-columns:minmax(0,1fr)}.phases{grid-template-columns:repeat(2,minmax(0,1fr))}.week{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:600px){.top{grid-template-columns:minmax(0,1fr)}.count{text-align:left}.fig{height:150px}.pass::after,.stub{display:none}.ph,.steps,.quiz{padding-right:0;margin-right:0}.stamp{width:60px;height:60px;font-size:13px;bottom:16px;right:16px}h1{font-size:28px}.week{grid-template-columns:repeat(2,minmax(0,1fr))}.phases{grid-template-columns:minmax(0,1fr)}.grid{grid-template-columns:repeat(10,minmax(0,1fr))}table{font-size:13px}th,td{padding:6px 4px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<section class="band hero">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>每天十分鐘，飛到英檢初級</h1>
+        <p class="sub">目標：2027年6月13日 初級聽讀。通過後，9月再飛第二段：說寫。不是從零開始，是把會用的英文，換成考場上拿得到分的英文。</p>
+      </div>
+      <div class="count"><b id="left">—</b><span>天後抵達考場</span></div>
+    </div>
+    <div class="fig" id="route"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap main">
+    <div class="panel pass" id="pass">
+      <div class="ph"><h2 id="dTitle">今日菜單</h2><span class="tag" id="dPhase"></span></div>
+      <p class="note" id="dDate" style="margin:4px 0 0"></p>
+      <div class="stub">第<b id="dNo">1</b>天</div>
+      <ul class="steps" id="steps"></ul>
+      <div class="quiz" id="quiz"></div>
+      <div class="nav"><button id="prev">前一天</button><button id="goToday">回到今天</button><button id="next">後一天</button></div>
+      <div class="stamp" id="stamp" hidden>今日<br>完成</div>
+    </div>
+    <div>
+      <h2 class="sec">飛行紀錄</h2>
+      <p class="lede" style="margin:0">每一格是一天。三個步驟都勾完，這格就蓋章變藍。點任何一格可以看那天的菜單。</p>
+      <div class="stats"><div><b id="sDone">0</b>天已完成</div><div><b id="sStreak">0</b>天連續</div><div><b id="sMin">0</b>分鐘累積</div></div>
+      <div class="grid" id="grid"></div>
+      <div class="key"><span><i style="background:var(--pale)"></i>未完成</span><span><i style="background:var(--sky)"></i>聽讀段完成</span><span><i style="background:color-mix(in srgb,var(--red) 16%,var(--pale))"></i>說寫段</span><span><i style="background:var(--red)"></i>考試日</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="background:var(--pale)">
+  <div class="wrap">
+    <h2 class="sec">五個航段，不追量，追穩定</h2>
+    <p class="lede">常出國的人，英文多半「能用」：點餐、問路、check-in都沒問題。但考試考的是準確度和題型反應，例如一個介系詞、一個時態，聽到問句要選出最合理的回應。所以這份菜單把力氣放在三件事：熟悉題型、累積錯題、每週開口一次。</p>
+    <div class="phases" id="phases"></div>
+    <div class="week" id="week"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2 class="sec">要記在行事曆上的日子</h2>
+      <p class="lede">今年1月9日那場已在11月20日截止報名，所以第一個可以報的聽讀場次是6月13日。</p>
+      <div class="scroll"><table>
+        <thead><tr><th>事項</th><th>日期</th><th>查證狀態</th></tr></thead>
+        <tbody>
+          <tr><td>初級聽讀 報名</td><td class="nw">2027/3/15–4/29</td><td><span class="c">待官網確認</span>（第三方整理）</td></tr>
+          <tr><td><b>初級聽讀 測驗（目標）</b></td><td class="nw"><b>2027/6/13</b></td><td><span class="c">待官網確認</span>（多個第三方一致）</td></tr>
+          <tr><td>初級說寫 報名</td><td class="nw">2027/6/15–7/19</td><td><span class="c">待官網確認</span>（第三方整理）</td></tr>
+          <tr><td>初級說寫 測驗</td><td class="nw">2027/9/11–12</td><td><span class="c">待官網確認</span>（第三方整理）</td></tr>
+          <tr><td>備案：初級聽讀</td><td class="nw">2027/10/30</td><td><span class="c">待官網確認</span>（報名期間未查到）</td></tr>
+          <tr><td>報名費</td><td>聽讀630元；說寫950元</td><td><span class="c">待官網確認</span>（第三方整理）</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div>
+      <h2 class="sec">報名前，先做這三件事</h2>
+      <ol style="padding-left:1.2em;margin:0">
+        <li>上 <a href="https://www.gept.org.tw/" style="color:var(--sky)">全民英檢官網</a> 打開「2027年測驗日期」，對照左表每一行。</li>
+        <li>確認初級的通過標準與成績公布日，以及說寫是否要先通過聽讀才能報名（我查到的資料沒有寫清楚，不敢替官網回答）。</li>
+        <li>3月15日把報名設成手機提醒。這次的死線不是讀書，是不要忘了報名。</li>
+      </ol>
+      <p class="note" style="margin-top:16px">來源：<a href="https://udn.com/news/story/6885/9786315">聯合新聞網，全民英檢2027年日程公布</a>；<a href="https://flipedu.parenting.com.tw/article/011106">翻轉教育，2026-2027英檢全攻略</a>；<a href="https://americanenglish.com.tw/english-exam-dates-guide/">埃森美語，英檢考試時間2026–2027</a>；<a href="https://blog.ehanlin.com.tw/gept-elementary-level-intro">e名師，全民英檢初級2027</a>；<a href="https://www.gept.org.tw/">GEPT全民英檢網</a>（查詢日2026/12/2）</p>
+    </div>
+  </div>
+  <div class="wrap"><p class="ai">AI協作標示：本頁的學習菜單、練習題與航段設計由AI生成，題目為自編練習，非官方試題。考試日期與規則請以語言訓練測驗中心官網公告為準。進度只存在這台裝置的瀏覽器。</p></div>
+</section>
+
+<script>
+{
+const D=(y,m,d)=>new Date(y,m-1,d);
+const START=D(2026,12,2),EXAM=D(2027,6,13),EXAM2=D(2027,9,11),REG=D(2027,3,15);
+const day=86400000;
+const idx=t=>Math.round((t-START)/day);
+const at=i=>new Date(START.getTime()+i*day);
+const wk="日一二三四五六";
+const fmt=t=>`${t.getMonth()+1}/${t.getDate()}（${wk[t.getDay()]}）`;
+const N1=idx(EXAM),N2=idx(EXAM2);
+const now=new Date();now.setHours(0,0,0,0);
+const todayI=Math.max(0,Math.min(N2,idx(now)));
+
+const phases=[
+ {name:"起飛：摸清題型",from:0,to:idx(D(2027,1,3)),txt:"先做一回官方樣題，找出自己最常錯的題型，建立錯題本。"},
+ {name:"巡航：題型打底",from:idx(D(2027,1,4)),to:idx(D(2027,3,14)),txt:"一週七天輪替聽力四種題型與閱讀三種題型，每天一個小重點。"},
+ {name:"加速：限時作答",from:idx(D(2027,3,15)),to:idx(D(2027,5,15)),txt:"3/15開放報名，先報名。練習改成計時，訓練看題速度。"},
+ {name:"模考：拆段實戰",from:idx(D(2027,5,16)),to:idx(D(2027,6,6)),txt:"把一回模擬試題拆成小段，每天做一段，週日總檢討。"},
+ {name:"降落：考前一週",from:idx(D(2027,6,7)),to:N1,txt:"不學新東西，只看錯題本，確認准考證、考場與交通。"}
+];
+const leg2={name:"第二段：說寫",txt:"聽讀考完，換成開口與動筆。"};
+
+const tmpl={
+1:{t:"聽力日：看圖辨義",s:[["暖身","播放今日一題，先聽不看選項"],["主練","做3題看圖辨義：先看圖想三個可能被問的字（人、動作、地點）"],["收尾","錯的題寫進錯題本：聽錯的是哪一個字"]],q:"listen"},
+2:{t:"閱讀日：詞彙與文法",s:[["暖身","複習錯題本上的5個單字"],["主練","做5題詞彙選擇，選完說出為什麼不是另外三個"],["收尾","挑一個文法點（時態、介系詞），自己造一句跟學生有關的句子"]],q:"read"},
+3:{t:"聽力日：問答",s:[["暖身","播放今日一題，聽完先自己用英文回應一次"],["主練","做4題問答：抓問句開頭的疑問詞 What、When、Where、How"],["收尾","記下一個「答非所問」的陷阱選項"]],q:"listen"},
+4:{t:"閱讀日：看告示與短文",s:[["暖身","讀一則生活英文：機場告示、菜單、學校通知都可以"],["主練","做一篇閱讀理解，先看題目再回去找答案"],["收尾","圈出文章中你出國時看過但從沒想過意思的字"]],q:"read"},
+5:{t:"聽力日：簡短對話與短文",s:[["暖身","播放今日一題，跟著唸一次"],["主練","做2組簡短對話或短文聽解：邊聽邊記數字、時間、地點"],["收尾","回放一次，對照聽不出來的地方"]],q:"listen"},
+6:{t:"開口日：說給自己聽",s:[["暖身","朗讀今日一題的句子三遍，錄音"],["主練","用英文講一段最近的旅行：去哪裡、做什麼、感覺如何，講滿1分鐘"],["收尾","重聽錄音，記下一個想說卻說不出來的字"]],q:"read"},
+0:{t:"回顧日：整理錯題本",s:[["暖身","翻這週的錯題本"],["主練","把錯題重做一次，還錯的打星號"],["收尾","寫下下週最想補強的一個題型"]],q:"read"}
+};
+const mins=[2,6,2];
+const tmpl2={
+1:["說寫段：朗讀","朗讀一段短文並錄音，注意停頓與語調"],
+2:["說寫段：句子改寫","練習句子改寫與合併，每題寫完唸一遍"],
+3:["說寫段：回答問題","聽一個生活問題，30秒內用完整句子回答"],
+4:["說寫段：短段落寫作","依題目寫5到6句的小段落，檢查時態"],
+5:["說寫段：看圖說話","描述一張照片：誰、在哪裡、在做什麼"],
+6:["說寫段：旅行主題","把旅行經驗寫成一段話，再唸出來"],
+0:["說寫段：回顧","重看這週寫的句子與錄音，訂正錯誤"]
+};
+
+const pool=[
+ {k:"listen",say:"Where did you put my glasses?",q:"聽完後，最合理的回應是？",o:["On the table next to the TV.","Yes, I put them.","They are very cheap."],a:0,n:"Where 問地點，答案要有地點。第二個選項用 Yes 回答 Where 問句，是常見陷阱。"},
+ {k:"listen",say:"How often do you take the MRT to school?",q:"聽完後，最合理的回應是？",o:["About twenty minutes.","Almost every day.","By bus."],a:1,n:"How often 問頻率。About twenty minutes 回答的是 How long。"},
+ {k:"listen",say:"The museum opens at nine thirty, but the ticket office closes at four.",q:"售票處幾點關？",o:["9:30","4:00","4:30"],a:1,n:"同一句出現兩個時間，要聽清楚各自對應哪個主詞。"},
+ {k:"listen",say:"I'd like to change my seat to the window, please.",q:"說話者最可能在哪裡？",o:["At an airport counter.","At a bookstore.","In a classroom."],a:0,n:"change my seat、window 是機場報到的關鍵字。"},
+ {k:"listen",say:"Would you mind closing the door?",q:"聽完後，最合理的回應是？",o:["Yes, I'd love to.","No problem.","It is closed yesterday."],a:1,n:"Would you mind 問「你介意嗎」，答應要說 No problem 或 Not at all。"},
+ {k:"listen",say:"Mr. Lin isn't here. He went to the post office twenty minutes ago.",q:"林先生現在在哪裡？",o:["In his office.","Probably at the post office.","At home."],a:1,n:"isn't here 加上 went to，推出他人在郵局。"},
+ {k:"read",q:"My students ___ their homework before lunch yesterday.",o:["finish","finished","finishing"],a:1,n:"yesterday 提示過去式。"},
+ {k:"read",q:"The bus is late, ___ we will take a taxi.",o:["so","but","because"],a:0,n:"前因後果用 so。because 後面接的是原因。"},
+ {k:"read",q:"告示寫著：NO ENTRY. STAFF ONLY. 意思是？",o:["歡迎入內","只有員工可以進入","員工休息中"],a:1,n:"STAFF ONLY 是旅途中常見的告示。"},
+ {k:"read",q:"I have lived in Tainan ___ 2015.",o:["for","since","in"],a:1,n:"since 接時間點，for 接一段時間。"},
+ {k:"read",q:"Please be quiet. The baby ___ now.",o:["sleeps","is sleeping","slept"],a:1,n:"now 提示現在進行式。"},
+ {k:"read",q:"通知寫著：The meeting is moved from Tuesday to Thursday. 會議改在哪天？",o:["星期二","星期四","星期二和星期四"],a:1,n:"from A to B，改到的是 B。"},
+ {k:"read",q:"She is good ___ drawing pictures.",o:["at","in","on"],a:0,n:"be good at 是固定搭配。"},
+ {k:"read",q:"Which is cheaper, the red bag ___ the blue one?",o:["and","or","than"],a:1,n:"Which 問句在兩者中選一，用 or。"}
+];
+
+let S={};
+try{S=JSON.parse(localStorage.getItem("gept-a2")||"{}")}catch(e){S={}}
+const save=()=>{try{localStorage.setItem("gept-a2",JSON.stringify(S))}catch(e){}};
+const isDone=i=>(S[i]||[]).filter(Boolean).length===3;
+let sel=todayI;
+
+function phaseOf(i){if(i>N1)return leg2;return phases.find(p=>i>=p.from&&i<=p.to)||phases[0]}
+function menu(i){
+ const t=at(i),w=t.getDay();
+ if(i===N1)return{t:"考試日：初級聽讀",s:[["出門前","帶准考證與身分證件，提早到考場"],["進場後","深呼吸，先看清楚每部分的作答說明"],["作答時","不會的題先猜一個，不要卡住"]],q:"read",ph:"考試日"};
+ if(i>N1){const m=tmpl2[w];return{t:m[0],s:[["暖身","播放今日一題，跟著唸一次"],["主練",m[1]],["收尾","寫下今天一個說錯或寫錯的地方"]],q:"listen",ph:leg2.name}}
+ const p=phaseOf(i);const m=tmpl[w];let s=m.s.map(x=>x.slice());
+ if(i===0)return{t:"起飛日：摸清題型",s:[["暖身","上全民英檢官網，找到初級的題型說明與樣題"],["主練","不計時做一部分樣題，看看哪裡卡住"],["收尾","準備一本小筆記本當錯題本"]],q:"read",ph:p.name};
+ if(i===idx(REG))s[0]=["今天先做","上官網報名6/13初級聽讀，截圖存證"];
+ if(p===phases[2]&&w>=1&&w<=5)s[1][1]+="。這週開始計時，每題不超過一分鐘";
+ if(p===phases[3]&&w>=1&&w<=6)s[1]=["主練","做模擬試題的一個小段（約8題），計時作答"];
+ if(p===phases[4])s=[["暖身","看錯題本的星號題"],["主練","只複習，不做新題，把常錯陷阱唸出來"],["收尾",i===N1-1?"準備准考證、證件、文具，早點睡":"確認考場位置與交通時間"]];
+ return{t:m.t,s,q:m.q,ph:p.name};
+}
+
+function speak(txt){try{const u=new SpeechSynthesisUtterance(txt);u.lang="en-US";u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+
+function renderDay(){
+ const m=menu(sel),t=at(sel),ck=S[sel]||[];
+ document.getElementById("dTitle").textContent=m.t;
+ document.getElementById("dPhase").textContent=m.ph;
+ document.getElementById("dDate").textContent=`${t.getFullYear()}/${fmt(t)}${sel===todayI?"・今天":""}・約10分鐘`;
+ document.getElementById("dNo").textContent=sel+1;
+ document.getElementById("steps").innerHTML=m.s.map((s,j)=>`<li><span class="min">${mins[j]}分</span><label><input type="checkbox" data-j="${j}" ${ck[j]?"checked":""}><span><b>${s[0]}</b><small>${s[1]}</small></span></label></li>`).join("");
+ document.getElementById("stamp").hidden=!isDone(sel);
+ const list=pool.filter(p=>p.k===m.q),p=list[sel%list.length];
+ const qz=document.getElementById("quiz");
+ qz.innerHTML=`<h3>今日一題${p.k==="listen"?"（聽力）":"（閱讀）"}</h3>${p.say?`<button class="play" id="play">播放英文</button> `:""}<p style="margin:8px 0 0">${p.q}</p><div class="opts">${p.o.map((o,j)=>`<button class="opt" data-j="${j}">${String.fromCharCode(65+j)}. ${o}</button>`).join("")}</div><p class="fb" id="fb"></p>`;
+ if(p.say)document.getElementById("play").onclick=()=>speak(p.say);
+ qz.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+  const j=+b.dataset.j;qz.querySelectorAll(".opt").forEach(x=>x.classList.remove("ok","no"));
+  b.classList.add(j===p.a?"ok":"no");qz.querySelector(`.opt[data-j="${p.a}"]`).classList.add("ok");
+  document.getElementById("fb").textContent=(j===p.a?"答對了。":"這題進錯題本。")+p.n+(p.say?`（原句：${p.say}）`:"");
+ });
+ document.querySelectorAll("#steps input").forEach(c=>c.onchange=()=>{
+  const a=S[sel]||[false,false,false];a[+c.dataset.j]=c.checked;S[sel]=a;save();renderDay();renderGrid();renderRoute();
+ });
+}
+
+function renderGrid(){
+ let h="";
+ for(let i=0;i<=N2;i++){const c=["d"];if(i>N1)c.push("leg2");if(isDone(i))c.push("done");if(i===N1||i===N2)c.push("exam");if(i===todayI)c.push("today");if(i===sel)c.push("sel");
+  h+=`<button class="${c.join(" ")}" data-i="${i}" aria-label="${fmt(at(i))}"></button>`}
+ const g=document.getElementById("grid");g.innerHTML=h;
+ g.querySelectorAll(".d").forEach(b=>b.onclick=()=>{sel=+b.dataset.i;renderDay();renderGrid()});
+ let done=0,streak=0;for(let i=0;i<=N2;i++)if(isDone(i))done++;
+ for(let i=todayI;i>=0;i--){if(isDone(i))streak++;else if(i!==todayI)break}
+ document.getElementById("sDone").textContent=done;
+ document.getElementById("sStreak").textContent=streak;
+ document.getElementById("sMin").textContent=done*10;
+}
+
+const route=document.getElementById("route");
+function renderRoute(){
+ const W=route.clientWidth,H=route.clientHeight,m=W<520?16:28,y0=H-46;
+ const x=i=>m+(W-2*m)*i/N2;
+ const arc=(a,b,h)=>`M${x(a)},${y0} Q${(x(a)+x(b))/2},${y0-h} ${x(b)},${y0}`;
+ const pos=i=>{const a=i<=N1?0:N1,b=i<=N1?N1:N2,h=i<=N1?H*.62:H*.38,t=(i-a)/(b-a),cx=(x(a)+x(b))/2,cy=y0-h;
+  return[(1-t)**2*x(a)+2*(1-t)*t*cx+t*t*x(b),(1-t)**2*y0+2*(1-t)*t*cy+t*t*y0]};
+ const [px,py]=pos(todayI);
+ const ticks=phases.slice(1).map(p=>{const [tx,ty]=pos(p.from);return`<circle cx="${tx}" cy="${ty}" r="4" fill="#fff"/>`}).join("");
+ const reg=pos(idx(REG));
+ route.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="從今天到考試日的航線">
+ <style>text{font:600 14px "Noto Sans TC",sans-serif;fill:#fff;paint-order:stroke;stroke:#1f5fe0;stroke-width:4px}</style>
+ <path d="${arc(0,N1,H*.62)}" fill="none" stroke="#9fbcff" stroke-width="2" stroke-dasharray="6 6"/>
+ <path d="${arc(N1,N2,H*.38)}" fill="none" stroke="#9fbcff" stroke-width="2" stroke-dasharray="2 6"/>
+ <line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="#ffffff" stroke-opacity=".35"/>
+ ${ticks}
+ <circle cx="${reg[0]}" cy="${reg[1]}" r="6" fill="#ffd2c8"/><text x="${reg[0]}" y="${reg[1]-12}" text-anchor="middle">3/15 報名</text>
+ <circle cx="${x(0)}" cy="${y0}" r="6" fill="#fff"/><text x="${x(0)}" y="${y0+26}">12/2 起飛</text>
+ <circle cx="${x(N1)}" cy="${y0}" r="9" fill="#e0442b" stroke="#fff" stroke-width="3"/><text x="${x(N1)}" y="${y0+26}" text-anchor="middle">6/13 聽讀</text>
+ <circle cx="${x(N2)}" cy="${y0}" r="6" fill="#ffd2c8"/><text x="${x(N2)}" y="${y0+26}" text-anchor="end">9/11 說寫</text>
+ <g transform="translate(${px},${py}) rotate(${todayI<N1?-8:8})"><path d="M-16,0 L14,-3 Q20,0 14,3 Z M-2,-2 L-8,-14 L-3,-14 L6,-2 Z M-2,2 L-8,14 L-3,14 L6,2 Z M-14,-1 L-18,-8 L-15,-8 L-10,-1 Z" fill="#fff"/></g>
+ </svg>`;
+}
+const ro=new ResizeObserver(renderRoute);ro.observe(route);
+
+document.getElementById("left").textContent=Math.max(0,N1-idx(now));
+document.getElementById("phases").innerHTML=phases.map(p=>`<div class="phase"><h3>${p.name}</h3><div class="dt">${fmt(at(p.from))} 到 ${fmt(at(p.to))}</div><p>${p.txt}</p></div>`).join("");
+document.getElementById("week").innerHTML=[1,2,3,4,5,6,0].map(w=>`<div><b>週${wk[w]}</b>${tmpl[w].t.split("：")[1]}</div>`).join("");
+document.getElementById("prev").onclick=()=>{if(sel>0){sel--;renderDay();renderGrid()}};
+document.getElementById("next").onclick=()=>{if(sel<N2){sel++;renderDay();renderGrid()}};
+document.getElementById("goToday").onclick=()=>{sel=todayI;renderDay();renderGrid()};
+renderDay();renderGrid();renderRoute();
+}
+</script>
+
+<script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
+</body>
+</html>
