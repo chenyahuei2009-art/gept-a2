@@ -134,7 +134,7 @@ function itemHTML(it,n){
 }
 const doneBtn=(it,label)=>`<button class="ghost" data-done="${esc(it.key)}">${label}</button>`;
 const canRec=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
-const rec=it=>canRec?`<button class="ghost" data-rec="${esc(it.key)}">錄音</button><audio controls hidden data-au="${esc(it.key)}"></audio>`:"";
+const rec=it=>canRec?`<button class="ghost" data-rec="${esc(it.key)}">錄音</button><audio controls hidden preload="metadata" data-au="${esc(it.key)}"></audio><a class="dl" hidden data-dl="${esc(it.key)}">存到手機</a><span class="note" hidden data-saved="${esc(it.key)}">已儲存</span>`:"";
 
 let items=[],t0=null,tick=null;
 function renderPractice(){
@@ -145,6 +145,7 @@ function renderPractice(){
  document.getElementById("pMeta").textContent=done>=qs?`全部完成，答對 ${Object.entries(a).filter(([k,v])=>v===0||v===-1).length} 題（說寫題以完成計）`:`已完成 ${done} / ${qs}`;
  document.getElementById("pBar").style.width=Math.min(100,done/qs*100)+"%";
  document.getElementById("items").innerHTML=items.map((it,n)=>itemHTML(it,n+1)).join("");
+ loadRecs();
  const timed=sel<=N1&&(phaseOf(sel)===phases[2]||phaseOf(sel)===phases[3]);
  document.getElementById("timer").hidden=!timed;
  if(done>=qs&&qs>0){const c=S.ck[sel]||[false,false,false];if(!c[1]){c[1]=true;S.ck[sel]=c;save();renderDay();renderGrid();renderRoute()}}
@@ -173,14 +174,39 @@ itemsBox.addEventListener("click",e=>{
  if(b.dataset.rec)toggleRec(b);
 });
 itemsBox.addEventListener("input",e=>{const t=e.target;if(t.tagName==="TEXTAREA"){S.txt=S.txt||{};S.txt[t.dataset.k]=t.value;save()}});
-let mr=null,chunks=[],recBtn=null;
+/* 錄音存在這台手機的瀏覽器資料庫（IndexedDB），換頁、關掉App再開都還在 */
+let dbp=null;
+function db(){if(!dbp)dbp=new Promise((ok,no)=>{try{const r=indexedDB.open("gept-a2-rec",1);r.onupgradeneeded=()=>r.result.createObjectStore("rec");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}});return dbp}
+async function recPut(k,v){const d=await db();return new Promise((ok,no)=>{const t=d.transaction("rec","readwrite");t.objectStore("rec").put(v,k);t.oncomplete=ok;t.onerror=()=>no(t.error)})}
+async function recGet(k){const d=await db();return new Promise((ok,no)=>{const r=d.transaction("rec").objectStore("rec").get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+const recKey=k=>sel+"|"+k;
+const urls={};
+async function showRec(k){
+ try{const v=await recGet(recKey(k));if(!v)return;
+  const au=document.querySelector(`audio[data-au="${k}"]`),dl=document.querySelector(`a[data-dl="${k}"]`),b=document.querySelector(`button[data-rec="${k}"]`);
+  if(urls[recKey(k)])URL.revokeObjectURL(urls[recKey(k)]);const u=urls[recKey(k)]=URL.createObjectURL(v.blob);
+  if(au){au.src=u;au.hidden=false}
+  if(dl){dl.href=u;dl.download=`英檢錄音-${fmt(at(sel)).replace(/[（）]/g,"").replace("/","月")}-${k.replace(":","")}.${/mp4|aac|m4a/.test(v.blob.type)?"m4a":/ogg/.test(v.blob.type)?"ogg":"webm"}`;dl.hidden=false}
+  if(b)b.textContent="重錄";
+ }catch(e){}
+}
+function loadRecs(){document.querySelectorAll("audio[data-au]").forEach(a=>showRec(a.dataset.au))}
+let mr=null,chunks=[];
 async function toggleRec(b){
  if(mr&&mr.state==="recording"){mr.stop();return}
- try{const st=await navigator.mediaDevices.getUserMedia({audio:true});mr=new MediaRecorder(st);chunks=[];recBtn=b;
-  mr.ondataavailable=e=>chunks.push(e.data);
-  mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());const au=document.querySelector(`audio[data-au="${b.dataset.rec}"]`);if(au){au.src=URL.createObjectURL(new Blob(chunks,{type:mr.mimeType}));au.hidden=false}b.textContent="重錄";b.classList.remove("on")};
-  mr.start();b.textContent="停止";b.classList.add("on");
- }catch(e){b.textContent="無法錄音";b.disabled=true}
+ const k=b.dataset.rec;
+ try{const st=await navigator.mediaDevices.getUserMedia({audio:true});
+  const type=["audio/mp4","audio/webm;codecs=opus","audio/webm"].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t));
+  mr=type?new MediaRecorder(st,{mimeType:type}):new MediaRecorder(st);chunks=[];
+  mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  mr.onstop=async()=>{st.getTracks().forEach(t=>t.stop());
+   const blob=new Blob(chunks,{type:mr.mimeType||type||"audio/mp4"});
+   const live=document.querySelector(`button[data-rec="${k}"]`);if(live){live.textContent="儲存中";live.classList.remove("on")}
+   try{await recPut(recKey(k),{blob,t:Date.now()});await showRec(k);const m=document.querySelector(`span[data-saved="${k}"]`);if(m)m.hidden=false}
+   catch(e){const au=document.querySelector(`audio[data-au="${k}"]`);if(au){au.src=URL.createObjectURL(blob);au.hidden=false}if(live)live.textContent="重錄（這次沒存到）"}
+  };
+  mr.start(1000);b.textContent="停止錄音";b.classList.add("on");
+ }catch(e){b.textContent="無法錄音，請允許麥克風";}
 }
 
 function renderDay(){

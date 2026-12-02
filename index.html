@@ -125,7 +125,8 @@ th{color:var(--mute);font-weight:400}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
 .ghost{background:transparent;color:var(--ink);border:1px solid var(--line);padding:6px 14px}
 .ghost.on{border-color:var(--red);color:var(--red)}
-.row audio{height:40px;max-width:100%}
+.row audio{height:40px;max-width:100%;flex:1 1 220px}
+.dl{color:var(--sky);font-size:15px;font-weight:700}
 textarea{width:100%;font:16px/1.5 inherit;font-family:inherit;margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 @media(max-width:900px){.main,.two{grid-template-columns:minmax(0,1fr)}.phases{grid-template-columns:repeat(2,minmax(0,1fr))}.week{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:600px){.top{grid-template-columns:minmax(0,1fr)}.count{text-align:left}.fig{height:150px}.pass::after,.stub{display:none}.ph,.steps,.quiz{padding-right:0;margin-right:0}.stamp{width:60px;height:60px;font-size:13px;bottom:16px;right:16px}h1{font-size:28px}.week{grid-template-columns:repeat(2,minmax(0,1fr))}.phases{grid-template-columns:minmax(0,1fr)}.grid{grid-template-columns:repeat(10,minmax(0,1fr))}table{font-size:13px}th,td{padding:6px 4px}}
@@ -173,7 +174,7 @@ textarea{width:100%;font:16px/1.5 inherit;font-family:inherit;margin-top:10px;pa
     <div class="prac"><div><h2 class="sec" id="pTitle">今日練習</h2><p class="note" style="margin:0"><span id="pMeta"></span>・錯題本 <b id="wrongN">0</b> 題・題庫 <span id="bankN"></span> 組自編題</p></div><div class="timer" id="timer" hidden>計時 <span id="tVal">0:00</span></div></div>
     <div class="bar"><i id="pBar"></i></div>
     <div class="items" id="items"></div>
-    <p class="note" style="margin-top:14px">聽力題用手機內建的英文語音播放，聲音依裝置而不同。全部做完，上面的「主練」會自動打勾。</p>
+    <p class="note" style="margin-top:14px">聽力題用手機內建的英文語音播放，聲音依裝置而不同。全部做完，上面的「主練」會自動打勾。錄音會存在這支手機裡，關掉App再打開也聽得到；想留檔可以按「存到手機」。</p>
   </div>
 </section>
 
