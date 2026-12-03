@@ -1,5 +1,12 @@
 {
 const B=window.BANK;
+/* 聽力填空：用詞彙文法和朗讀的句子，播整句、挖一個字讓她打出來 */
+const NW=["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"],NT=["","","twenty","thirty","forty","fifty","sixty","seventy","eighty","ninety"];
+const n2w=n=>n<20?NW[n]:n<100?NT[Math.floor(n/10)]+(n%10?" "+NW[n%10]:""):String(n);
+const norm=w=>String(w).toLowerCase().replace(/[’']/g,"'").replace(/(\d+)(st|nd|rd|th)\b/g,"$1").replace(/\b\d{1,2}\b/g,m=>n2w(+m)).replace(/-/g," ").replace(/[^a-z0-9' ]/g," ").replace(/\s+/g," ").trim();
+B.LIS=[...B.VG.map(v=>({full:v[0].replace("___",v[1][0]),show:v[0],a:v[1][0],n:v[2]})),
+ ...B.SAY.map(t=>{const ws=t.split(" "),cands=ws.map((w,i)=>[w.replace(/[^A-Za-z']/g,""),i]).filter(([w])=>w.length>3&&!/'/.test(w));const [w,i]=cands.reduce((a,b)=>b[0].length>a[0].length?b:a,cands[0]||["",0]);
+  const show=ws.map((x,j)=>j===i?x.replace(w,"___"):x).join(" ");return{full:t,show,a:w,n:""}})].filter(x=>x.a&&x.show.includes("___"));
 const D=(y,m,d)=>new Date(y,m-1,d);
 const START=D(2026,12,2),EXAM=D(2027,6,13),EXAM2=D(2027,9,11),REG=D(2027,3,15),REGEND=D(2027,4,29);
 const DAY=86400000;
@@ -25,13 +32,13 @@ const phaseOf=i=>i>N1?{name:LEG2}:(phases.find(p=>i>=p.from&&i<=p.to)||phases[0]
 
 /* 每天約10到15分鐘的題目組合：[題型, 份數] */
 const PLAN={
- 1:[["PIC",6],["NUM",3],["QA",4],["VG",4]],
- 2:[["VG",8],["CLZ",1],["QA",3]],
- 3:[["QA",6],["DIA",3],["NUM",2],["VG",4]],
- 4:[["RD",2],["CLZ",1],["PIC",3]],
- 5:[["DIA",5],["PIC",3],["NUM",2],["VG",3]],
- 6:[["SAY",4],["ASK",3],["QA",3]],
- 0:[["REV",10],["VG",4],["NUM",2]]
+ 1:[["PIC",6],["NUM",3],["LIS",4],["QA",4],["VG",3]],
+ 2:[["VG",6],["CLZ",1],["LIS",4],["QA",3],["NUM",2]],
+ 3:[["QA",6],["DIA",3],["LIS",4],["NUM",2],["VG",3]],
+ 4:[["RD",2],["CLZ",1],["PIC",3],["LIS",3],["NUM",2]],
+ 5:[["DIA",5],["PIC",3],["LIS",4],["NUM",2],["VG",2]],
+ 6:[["SAY",4],["ASK",3],["LIS",3],["QA",3]],
+ 0:[["REV",10],["LIS",3],["NUM",2],["VG",3]]
 };
 const PLAN2={
  1:[["SAY",6],["ASK",2],["VG",3]],
@@ -42,10 +49,10 @@ const PLAN2={
  6:[["ASK",3],["SAY",4],["DIA",2]],
  0:[["REV",6],["WR",3],["SAY",2]]
 };
-const MIX=[["PIC",2],["QA",2],["DIA",2],["NUM",2],["VG",3],["CLZ",1],["RD",1]];
-const LABEL={PIC:"看圖辨義",VG:"詞彙文法",QA:"問答",DIA:"對話與短文聽解",RD:"閱讀理解",CLZ:"段落填空",NUM:"數字聽力",SAY:"朗讀",ASK:"回答問題",WR:"句子寫作",PARA:"段落寫作",PICS:"看圖說話",REV:"錯題重做"};
+const MIX=[["PIC",2],["QA",2],["DIA",2],["LIS",2],["NUM",2],["VG",2],["CLZ",1],["RD",1]];
+const LABEL={PIC:"看圖辨義",VG:"詞彙文法",QA:"問答",DIA:"對話與短文聽解",RD:"閱讀理解",CLZ:"段落填空",NUM:"數字聽力",LIS:"聽力填空",SAY:"朗讀",ASK:"回答問題",WR:"句子寫作",PARA:"段落寫作",PICS:"看圖說話",REV:"錯題重做"};
 /* 每一份大約要花的秒數（含看解析），用來估算每天的時間 */
-const SEC={PIC:40,VG:35,QA:35,DIA:60,RD:150,CLZ:150,NUM:30,SAY:45,ASK:90,WR:70,PARA:420,PICS:75,REV:45};
+const SEC={PIC:40,VG:35,QA:35,DIA:60,RD:150,CLZ:150,NUM:30,LIS:40,SAY:45,ASK:90,WR:70,PARA:420,PICS:75,REV:45};
 
 const tmpl={
 1:["聽力日：看圖辨義","先讀「圖」的描述，猜猜會問什麼","按播放，只用耳朵選；數字題注意 -teen 和 -ty","錯的題按「再試一次」，答對才會亮燈"],
@@ -174,13 +181,56 @@ function itemHTML(it,n){
  if(it.type==="RD")return`<div class="item">${head}<p class="rt">${esc(d[0])}</p><pre class="text">${esc(d[1])}</pre>${d[2].map((q,qi)=>`<p class="q">${qi+1}. ${esc(q[0])}</p>${choiceHTML(it,qi,q[1],true,"")}`).join("")}</div>`;
  if(it.type==="CLZ"){const txt=esc(d[1]).replace(/\[(\d)\]/g,(m,g)=>{const q=+g-1,s=st(it,q);return !s||!s.ok?`<span class="blank">(${g})</span>`:`<span class="blank bok">(${g}) ${esc(d[2][q][0])}</span>`});
   return`<div class="item">${head}<p class="rt">${esc(d[0])}</p><div class="text">${txt}</div>${d[2].map((o,qi)=>`<p class="q">(${qi+1})</p>${choiceHTML(it,qi,o,true,d[3][qi])}`).join("")}</div>`}
+ if(it.type==="LIS"){const s=st(it,0),val=(S.txt||{})[it.key]||"",wrongOnce=s&&s.f>0;
+  const shown=s&&s.ok?esc(d.show).replace("___",`<span class="blank bok">${esc(d.a)}</span>`):esc(d.show).replace("___",`<span class="blank">${wrongOnce?esc(d.a[0])+"…":"____"}</span>`);
+  const picked=s&&s.c!==null&&s.c!==undefined;
+  return`<div class="item">${head}<button class="play" data-play="lis" data-k="${k}">播放句子</button><p class="q">${shown}</p>${s&&s.ok?`<p class="fb">${s.f===0?"一次就聽對！":"答對了！"}${esc(d.n||"")}</p>`:picked?`<p class="fb bad">還不對喔，再聽一次。${s.f>0&&s.c>1?"答案是："+esc(d.a):"提示：第一個字母是 "+esc(d.a[0])}</p><button class="retry" data-retry="${k}" data-q="0">再試一次</button>`:`<div class="row"><input class="lisin" data-k="${k}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="聽到的字" value="${esc(val)}"${dis}><button class="play" data-lis="${k}"${dis}>確認</button></div><p class="note">只填空格裡的字，可以重複播放。</p>`}</div>`}
  const heard=!!S.heard[sel+"|"+it.key];
- if(it.type==="SAY")return`<div class="item">${head}<p class="q big">${esc(d)}</p><div class="row"><button class="play" data-play="say" data-k="${k}"${dis}>聽示範</button>${rec(it)}${okd?`<span class="note">完成</span>`:`<button class="ghost" data-done="${k}"${heard&&!locked()?"":" disabled"}>我唸好了</button>`}</div>${okd?"":`<p class="note">先聽示範或錄音，「我唸好了」才會亮起來。</p>`}</div>`;
- if(it.type==="ASK")return`<div class="item">${head}<p class="q big">${esc(d[0])}</p><div class="row"><button class="play" data-play="ask" data-k="${k}"${dis}>聽問題</button>${rec(it)}${okd?"":`<button class="ghost" data-done="${k}"${heard&&!locked()?"":" disabled"}>我說完了，看參考答案</button>`}</div>${okd?`<p class="fb">參考：${esc(d[1])}</p>`:`<p class="note">先用英文說出你的回答（建議錄音），再看參考答案。</p>`}</div>`;
- if(it.type==="PICS")return`<div class="item">${head}<div class="scene">圖：${esc(d[0])}</div><p class="note">用英文說3句話：誰、在哪裡、在做什麼。</p><div class="row">${rec(it)}${okd?"":`<button class="ghost" data-done="${k}"${dis}>我說完了，看參考答案</button>`}</div>${okd?`<p class="fb">參考：${esc(d[2][0])}</p>`:""}</div>`;
+ if(it.type==="SAY")return`<div class="item">${head}<p class="q big">${esc(d)}</p><div class="row"><button class="play" data-play="say" data-k="${k}"${dis}>聽示範</button>${srBtn(it)}${rec(it)}${okd?`<span class="note">完成</span>`:manual(it,"我唸好了",heard)}</div>${srOut(it)}${okd||SR?"":`<p class="note">先聽示範或錄音，「我唸好了」才會亮起來。</p>`}</div>`;
+ if(it.type==="ASK")return`<div class="item">${head}<p class="q big">${esc(d[0])}</p><div class="row"><button class="play" data-play="ask" data-k="${k}"${dis}>聽問題</button>${srBtn(it)}${rec(it)}${okd?"":manual(it,"我說完了，看參考答案",heard)}</div>${srOut(it)}${okd?`<p class="fb">參考：${esc(d[1])}</p>`:`<p class="note">${SR?"按「開口評分」用英文回答，說出完整句子、8個字以上就過關。":"先用英文說出你的回答（建議錄音），再看參考答案。"}</p>`}</div>`;
+ if(it.type==="PICS")return`<div class="item">${head}<div class="scene">圖：${esc(d[0])}</div><p class="note">用英文說3句話：誰、在哪裡、在做什麼。</p><div class="row">${srBtn(it)}${rec(it)}${okd?"":manual(it,"我說完了，看參考答案",true)}</div>${srOut(it)}${okd?`<p class="fb">參考：${esc(d[2][0])}</p>`:""}</div>`;
  if(it.type==="WR"||it.type==="PARA"){const p=it.type==="WR"?d[1]:d[0],ref=it.type==="WR"?d[2]:d[1],min=it.type==="WR"?8:60,val=(S.txt||{})[it.key]||"";
   return`<div class="item">${head}<p class="q">${it.type==="WR"?esc(d[0])+"：":""}${esc(p)}</p><textarea rows="${it.type==="PARA"?6:2}" data-k="${k}" data-min="${min}" placeholder="在這裡寫"${dis}>${esc(val)}</textarea><div class="row">${okd?"":`<button class="ghost" data-done="${k}"${val.trim().length>=min&&!locked()?"":" disabled"}>對照參考答案</button><span class="note">${it.type==="PARA"?"寫滿5句左右才能對照":"寫完才能對照"}</span>`}</div>${okd?`<p class="fb">參考：${esc(ref)}</p>`:""}</div>`}
  return"";
+}
+/* 口說自動評分：用手機內建語音辨識，僅供練習參考 */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition||null;
+S.sr=S.sr||{};
+const srKey=it=>sel+"|"+it.key;
+const srBtn=it=>SR&&!unitOk(it,0)?`<button class="play srb" data-sr="${esc(it.key)}"${locked()?" disabled":""}>開口評分</button>`:"";
+const manual=(it,label,heard)=>{const r=S.sr[srKey(it)],tries=r?r.n:0;if(SR&&tries<3)return"";return`<button class="ghost" data-done="${esc(it.key)}"${heard&&!locked()?"":" disabled"}>${SR?"辨識不出來？"+label:label}</button>`};
+function srOut(it){const r=S.sr[srKey(it)];if(!r)return"";
+ const words=r.marks?r.marks.map(([w,ok])=>`<span class="${ok?"wok":"wno"}">${esc(w)}</span>`).join(" "):"";
+ return`<div class="score ${r.pass?"pass":""}"><b>${r.score}</b><span>${r.pass?"過關！":"再試一次"}・${esc(r.msg)}</span></div>${words?`<p class="words">${words}</p>`:""}<p class="tr">聽到的是：${esc(r.t||"（沒有辨識到聲音）")}</p>`}
+function lcsMarks(target,heard){
+ const T=norm(target).split(" ").filter(Boolean),H=norm(heard).split(" ").filter(Boolean);
+ const m=T.length,n=H.length,dp=[...Array(m+1)].map(()=>Array(n+1).fill(0));
+ for(let i=m-1;i>=0;i--)for(let j=n-1;j>=0;j--)dp[i][j]=T[i]===H[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+ const ok=Array(m).fill(false);let i=0,j=0;while(i<m&&j<n){if(T[i]===H[j]){ok[i]=true;i++;j++}else if(dp[i+1][j]>=dp[i][j+1])i++;else j++}
+ const orig=target.split(" ");const marks=orig.length===m?orig.map((w,k)=>[w,ok[k]]):T.map((w,k)=>[w,ok[k]]);return{marks,pct:m?Math.round(ok.filter(Boolean).length/m*100):0};
+}
+function grade(it,alts){
+ if(it.type==="SAY"){let best=null;alts.forEach(t=>{const r=lcsMarks(it.d,t);if(!best||r.pct>best.pct)best={...r,t}});
+  const pass=best.pct>=70;return{t:best.t,score:best.pct+"分",pass,marks:best.marks,msg:pass?(best.pct>=90?"發音很清楚":"大部分都聽懂了，紅色的字再練一下"):"紅色的字沒被聽懂，放慢一點再唸一次"}}
+ const t=alts.reduce((a,b)=>b.split(" ").length>a.split(" ").length?b:a,"");const n=norm(t).split(" ").filter(Boolean).length;
+ const need=it.type==="PICS"?10:8,pass=n>=need,score=Math.min(100,Math.round(n/need*80+(pass?20:0)));
+ return{t,score:score+"分",pass,msg:pass?`說了${n}個字，句子完整`:`說了${n}個字，試著用完整句子說到${need}個字以上`}}
+let recog=null;
+function startSR(b){
+ const it=items.find(x=>x.key===b.dataset.sr);if(!it||locked())return;
+ if(recog){try{recog.abort()}catch(e){}recog=null}
+ try{try{speechSynthesis.cancel()}catch(e){}
+  const r=new SR();recog=r;r.lang="en-US";r.interimResults=false;r.maxAlternatives=5;r.continuous=it.type!=="SAY";
+  const alts=[];let got=false;
+  b.textContent="請說…（說完再按一次）";b.classList.add("on");
+  b.onclick=()=>{try{r.stop()}catch(e){}};
+  r.onresult=e=>{got=true;for(let i=e.resultIndex;i<e.results.length;i++){const res=e.results[i];if(it.type==="SAY"){for(let a=0;a<res.length;a++)alts.push(res[a].transcript)}else{alts[0]=((alts[0]||"")+" "+res[0].transcript).trim()}}};
+  r.onerror=e=>{b.textContent=e.error==="not-allowed"?"請允許麥克風和語音辨識":"沒聽清楚，再按一次";b.classList.remove("on");b.onclick=null;recog=null};
+  r.onend=()=>{recog=null;if(!got&&!alts.length){if(b.isConnected){b.textContent="沒聽到聲音，再按一次";b.classList.remove("on");b.onclick=null}return}
+   const g=grade(it,alts.length?alts:[""]),k=srKey(it),prev=S.sr[k];g.n=(prev?prev.n:0)+1;S.sr[k]=g;S.heard[k]=1;save();
+   if(g.pass)setUnit(it.key,0,-1);else renderPractice()};
+  r.start();
+ }catch(e){b.textContent="這個瀏覽器不支援語音評分";b.disabled=true}
 }
 const canRec=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
 const rec=it=>canRec?`<button class="ghost" data-rec="${esc(it.key)}"${locked()?" disabled":""}>錄音</button><audio controls hidden preload="metadata" data-au="${esc(it.key)}"></audio><a class="dl" hidden data-dl="${esc(it.key)}">存到手機</a>`:"";
@@ -243,11 +293,17 @@ box.addEventListener("click",e=>{
   if(t==="dia")say(d[0]);
   if(t==="say")say([["W",d]]);
   if(t==="ask")say([["W",d[0]]]);
+  if(t==="lis")say([["W",d.full]]);
   if((t==="say"||t==="ask")&&!S.heard[sel+"|"+it.key]){S.heard[sel+"|"+it.key]=1;save();const dn=box.querySelector(`button[data-done="${it.key}"]`);if(dn&&!locked())dn.disabled=false}
   return}
- if(b.dataset.rec)toggleRec(b);
+ if(b.dataset.rec)return toggleRec(b);
+ if(b.dataset.sr&&!b.onclick)return startSR(b);
+ if(b.dataset.lis){const inp=box.querySelector(`input.lisin[data-k="${b.dataset.lis}"]`),it=items.find(x=>x.key===b.dataset.lis);if(!inp||!it)return;const v=norm(inp.value);if(!v)return;
+  const s=(S.ans[sel]||{})[it.key+":0"],tries=s&&s.c!==null&&s.c!==undefined?0:(s?(s.t||1)+1:1);
+  const ok=v===norm(it.d.a);setUnit(it.key,0,ok?0:tries>1?2:1);const s2=S.ans[sel][it.key+":0"];s2.t=tries;save();return}
 });
-box.addEventListener("input",e=>{const t=e.target;if(t.tagName==="TEXTAREA"){S.txt=S.txt||{};S.txt[t.dataset.k]=t.value;save();const dn=box.querySelector(`button[data-done="${t.dataset.k}"]`);if(dn)dn.disabled=t.value.trim().length<+t.dataset.min}});
+box.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.classList.contains("lisin")){e.preventDefault();const b=box.querySelector(`button[data-lis="${e.target.dataset.k}"]`);if(b)b.click()}});
+box.addEventListener("input",e=>{const t=e.target;if(t.classList.contains("lisin")){S.txt=S.txt||{};S.txt[t.dataset.k]=t.value;save();return}if(t.tagName==="TEXTAREA"){S.txt=S.txt||{};S.txt[t.dataset.k]=t.value;save();const dn=box.querySelector(`button[data-done="${t.dataset.k}"]`);if(dn)dn.disabled=t.value.trim().length<+t.dataset.min}});
 
 /* ---------- 錄音：存在這台手機的瀏覽器資料庫 ---------- */
 let dbp=null;
@@ -393,15 +449,15 @@ function renderRoute(){
  const dots=Object.keys(S.done).map(Number).filter(i=>i<=N2).map(i=>{const [a,b]=pos(i);return`<circle cx="${a}" cy="${b}" r="3" fill="#ffd2c8"/>`}).join("");
  const reg=pos(idx(REG));
  route.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="從今天到考試日的航線">
- <style>#route text{font:600 14px "Noto Sans TC",sans-serif;fill:#fff;paint-order:stroke;stroke:#1f5fe0;stroke-width:4px}</style>
+ <style>#route text{font:600 16px "Noto Sans TC",sans-serif;fill:#fff;paint-order:stroke;stroke:#1f5fe0;stroke-width:4px}</style>
  <path d="${arc(0,N1,H*.62)}" fill="none" stroke="#9fbcff" stroke-width="2" stroke-dasharray="6 6"/>
  <path d="${arc(N1,N2,H*.38)}" fill="none" stroke="#9fbcff" stroke-width="2" stroke-dasharray="2 6"/>
  <line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="#ffffff" stroke-opacity=".35"/>
  ${dots}
  <circle cx="${reg[0]}" cy="${reg[1]}" r="6" fill="#ffd2c8"/><text x="${reg[0]}" y="${reg[1]-12}" text-anchor="middle">3/15 報名</text>
  <circle cx="${x(0)}" cy="${y0}" r="6" fill="#fff"/><text x="${x(0)}" y="${y0+26}">12/2 起飛</text>
- <circle cx="${x(N1)}" cy="${y0}" r="9" fill="#e0442b" stroke="#fff" stroke-width="3"/><text x="${x(N1)}" y="${y0+26}" text-anchor="middle">6/13 聽讀</text>
- <circle cx="${x(N2)}" cy="${y0}" r="6" fill="#ffd2c8"/><text x="${x(N2)}" y="${y0+26}" text-anchor="end">9/11 說寫</text>
+ <circle cx="${x(N1)}" cy="${y0}" r="9" fill="#e0442b" stroke="#fff" stroke-width="3"/><text x="${x(N1)}" y="${y0+26}" text-anchor="middle">6/13${W<560?"":" 聽讀"}</text>
+ <circle cx="${x(N2)}" cy="${y0}" r="6" fill="#ffd2c8"/><text x="${x(N2)}" y="${y0+26}" text-anchor="end">9/11${W<560?"":" 說寫"}</text>
  <g transform="translate(${px},${py}) rotate(${todayI<N1?-8:8})"><path d="M-16,0 L14,-3 Q20,0 14,3 Z M-2,-2 L-8,-14 L-3,-14 L6,-2 Z M-2,2 L-8,14 L-3,14 L6,2 Z M-14,-1 L-18,-8 L-15,-8 L-10,-1 Z" fill="#fff"/></g>
  </svg>`;
 }
@@ -430,7 +486,7 @@ $("phases").innerHTML=phases.map(p=>`<div class="phase"><h3>${p.name}</h3><div c
 $("week").innerHTML=[1,2,3,4,5,6,0].map(w=>`<div><b>週${wk[w]}</b>${tmpl[w][0].split("：")[1]}<br><span class="note">${PLAN[w].map(([k,n])=>k==="REV"?"錯題重做"+n+"題":LABEL[k]+n+(k==="RD"||k==="CLZ"?"篇":"題")).join("、")}</span></div>`).join("");
 $("prev").onclick=()=>go(sel-1);$("next").onclick=()=>go(sel+1);$("goToday").onclick=()=>go(todayI);
 $("toPractice").onclick=()=>$("practice").scrollIntoView({behavior:"smooth"});
-$("bankN").textContent=["PIC","VG","QA","DIA","RD","CLZ","SAY","ASK","WR","PARA"].reduce((n,k)=>n+B[k].length,0);
+$("bankN").textContent=["PIC","VG","QA","DIA","RD","CLZ","SAY","ASK","WR","PARA","LIS"].reduce((n,k)=>n+B[k].length,0);
 renderRemind();renderDay();renderGrid();renderRoute();renderPractice();renderBook();
-window.__gept={go,get sel(){return sel},S,itemsFor,estMin,todayI};
+window.__gept={go,get sel(){return sel},S,itemsFor,estMin,todayI,grade,lcsMarks};
 }
