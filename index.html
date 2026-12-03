@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="英檢初級">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta property="og:title" content="每天十分鐘，飛到英檢初級">
-<meta property="og:description" content="2027全民英檢初級備考：每日10分鐘菜單、每天一組練習題、錯題本、進度蓋章。">
+<meta property="og:description" content="2027全民英檢初級備考：每天十幾分鐘，每題亮燈收集護照章，倒數提醒與錯題本。">
 <title>英檢初級登機證</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -35,7 +35,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-u
 .band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1240px;margin:0 auto}
 .hero{background:var(--sky);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.2rem);padding-bottom:0}
-.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end}
+.top{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:end}
 h1{font-size:clamp(30px,4.6vw,48px);line-height:1.1;letter-spacing:-.02em;margin:0 0 8px;font-weight:900}
 .sub{margin:0;max-width:34em;color:#dce7ff}
 .count{text-align:right}
@@ -128,9 +128,47 @@ th{color:var(--mute);font-weight:400}
 .row audio{height:40px;max-width:100%;flex:1 1 220px}
 .dl{color:var(--sky);font-size:15px;font-weight:700}
 textarea{width:100%;font:16px/1.5 inherit;font-family:inherit;margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.remind{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-top:20px}
+.rm{background:rgba(255,255,255,.12);border-radius:12px;padding:10px 14px}
+.rm b{display:block;font:800 34px/1 "Barlow Condensed",sans-serif}
+.rm span{font-size:14px;color:#dce7ff}
+.rm.hot{background:#e0442b}
+.todayline{margin:12px 0 0;font-weight:700}
+.lightbox{margin-top:14px;padding-right:96px}
+.lights{display:flex;flex-wrap:wrap;gap:6px}
+.lights i{width:16px;height:16px;border-radius:50%;background:var(--pale);border:2px solid var(--line);transition:all .3s}
+.lights i.on{background:#f5b301;border-color:#f5b301;box-shadow:0 0 8px #f5b30199}
+.tips{list-style:none;padding:0;margin:14px 0 0;padding-right:96px}
+.tips li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.lamp{width:14px;height:14px;border-radius:50%;background:var(--pale);border:2px solid var(--line);flex:none}
+.lamp.on{background:#f5b301;border-color:#f5b301;box-shadow:0 0 8px #f5b30199}
+.fb.bad{color:var(--red)}
+.retry{background:var(--red);color:#fff;border:0;padding:6px 16px;margin-top:8px;font-weight:700}
+button:disabled{opacity:.55;cursor:default}
+.opt:disabled{opacity:1}
+.opt.ok:disabled,.opt.no:disabled{opacity:1}
+.book{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.stampb{background:transparent;border:0;padding:4px;display:grid;justify-items:center;gap:2px;color:var(--mute);font-size:13px;min-height:0}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.bd{border:1px dashed var(--line);border-radius:12px;padding:10px 12px;font-size:14px;color:var(--mute)}
+.bd b{display:block;color:var(--mute)}
+.bd.got{border:2px solid #f5b301;background:color-mix(in srgb,#f5b301 12%,var(--card));color:var(--ink)}
+.bd.got b{color:var(--ink)}
+input[type=time]{font:16px inherit;font-family:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+.ov{position:fixed;inset:0;background:rgba(10,20,40,.6);display:grid;place-items:center;z-index:50;padding:16px}
+.ovbox{background:var(--card);color:var(--ink);border-radius:20px;padding:28px 24px;max-width:420px;width:100%;text-align:center;animation:pop .45s ease-out}
+.ovstamp svg{animation:stampin .5s ease-out}
+.ovbox h2{margin:6px 0 4px;font-size:30px}
+.ovbox .en{font:800 22px/1.2 "Barlow Condensed",sans-serif;color:var(--sky);margin:0}
+.ovstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0;font-size:13px;color:var(--mute)}
+.ovstats b{display:block;font:800 28px/1 "Barlow Condensed",sans-serif;color:var(--ink)}
+.badge{background:color-mix(in srgb,#f5b301 15%,var(--card));border-radius:10px;padding:8px 12px;margin:0 0 12px}
+.badge b{display:block}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
+@keyframes stampin{0%{transform:scale(1.8);opacity:0}70%{transform:scale(.95);opacity:1}100%{transform:none}}
 @media(max-width:900px){.main,.two{grid-template-columns:minmax(0,1fr)}.phases{grid-template-columns:repeat(2,minmax(0,1fr))}.week{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:600px){.top{grid-template-columns:minmax(0,1fr)}.count{text-align:left}.fig{height:150px}.pass::after,.stub{display:none}.ph,.steps,.quiz{padding-right:0;margin-right:0}.stamp{width:60px;height:60px;font-size:13px;bottom:16px;right:16px}h1{font-size:28px}.week{grid-template-columns:repeat(2,minmax(0,1fr))}.phases{grid-template-columns:minmax(0,1fr)}.grid{grid-template-columns:repeat(10,minmax(0,1fr))}table{font-size:13px}th,td{padding:6px 4px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){.lightbox,.tips{padding-right:0}.remind{grid-template-columns:repeat(2,minmax(0,1fr))}.rm b{font-size:28px}.top{grid-template-columns:minmax(0,1fr)}.count{text-align:left}.fig{height:150px}.pass::after,.stub{display:none}.ph,.steps,.quiz{padding-right:0;margin-right:0}.stamp{width:60px;height:60px;font-size:13px;bottom:16px;right:16px}h1{font-size:28px}.week{grid-template-columns:repeat(2,minmax(0,1fr))}.phases{grid-template-columns:minmax(0,1fr)}.grid{grid-template-columns:repeat(10,minmax(0,1fr))}table{font-size:13px}th,td{padding:6px 4px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -140,10 +178,11 @@ textarea{width:100%;font:16px/1.5 inherit;font-family:inherit;margin-top:10px;pa
     <div class="top">
       <div>
         <h1>每天十分鐘，飛到英檢初級</h1>
-        <p class="sub">目標：2027年6月13日 初級聽讀。通過後，9月再飛第二段：說寫。不是從零開始，是把會用的英文，換成考場上拿得到分的英文。</p>
+        <p class="sub">目標：2027年6月13日初級聽讀，9月再飛第二段說寫。每天十幾分鐘，每一題都亮燈，就收集一個護照章。</p>
       </div>
-      <div class="count"><b id="left">—</b><span>天後抵達考場</span></div>
     </div>
+    <div class="remind" id="remind"></div>
+    <p class="todayline" id="today"></p>
     <div class="fig" id="route"></div>
   </div>
 </section>
@@ -154,13 +193,14 @@ textarea{width:100%;font:16px/1.5 inherit;font-family:inherit;margin-top:10px;pa
       <div class="ph"><h2 id="dTitle">今日菜單</h2><span class="tag" id="dPhase"></span></div>
       <p class="note" id="dDate" style="margin:4px 0 0"></p>
       <div class="stub">第<b id="dNo">1</b>天</div>
-      <ul class="steps" id="steps"></ul>
+      <div class="lightbox"><div class="lights" id="lights"></div><p class="note" id="lightTxt" style="margin:6px 0 0"></p></div>
+      <ol class="tips" id="tips"></ol>
       <div class="nav"><button id="toPractice" class="play">開始練習</button><button id="prev">前一天</button><button id="goToday">回到今天</button><button id="next">後一天</button></div>
       <div class="stamp" id="stamp" hidden>今日<br>完成</div>
     </div>
     <div>
       <h2 class="sec">飛行紀錄</h2>
-      <p class="lede" style="margin:0">每一格是一天。三個步驟都勾完，這格就蓋章變藍。點任何一格可以看那天的菜單。</p>
+      <p class="lede" style="margin:0">每一格是一天。那天的每一題都亮燈，這格就變藍。錯過的日子可以補做，還沒到的日子只能先看題目。</p>
       <div class="stats"><div><b id="sDone">0</b>天已完成</div><div><b id="sStreak">0</b>天連續</div><div><b id="sMin">0</b>分鐘累積</div></div>
       <div class="grid" id="grid"></div>
       <div class="key"><span><i style="background:var(--pale)"></i>未完成</span><span><i style="background:var(--sky)"></i>聽讀段完成</span><span><i style="background:color-mix(in srgb,var(--red) 16%,var(--pale))"></i>說寫段</span><span><i style="background:var(--red)"></i>考試日</span></div>
@@ -174,7 +214,26 @@ textarea{width:100%;font:16px/1.5 inherit;font-family:inherit;margin-top:10px;pa
     <div class="prac"><div><h2 class="sec" id="pTitle">今日練習</h2><p class="note" style="margin:0"><span id="pMeta"></span>・錯題本 <b id="wrongN">0</b> 題・題庫 <span id="bankN"></span> 組自編題</p></div><div class="timer" id="timer" hidden>計時 <span id="tVal">0:00</span></div></div>
     <div class="bar"><i id="pBar"></i></div>
     <div class="items" id="items"></div>
-    <p class="note" style="margin-top:14px">聽力題用手機內建的英文語音播放，聲音依裝置而不同。全部做完，上面的「主練」會自動打勾。錄音會存在這支手機裡，關掉App再打開也聽得到；想留檔可以按「存到手機」。</p>
+    <p class="note" style="margin-top:14px">聽力題用手機內建的英文語音播放，聲音依裝置而不同。選擇題答錯可以「再試一次」，答對才亮燈；口說題要先聽示範或錄音，寫作題要先寫完，才能按完成。錄音存在這支手機裡，想留檔可以按「存到手機」。</p>
+  </div>
+</section>
+
+<section class="band" id="bookband">
+  <div class="wrap two">
+    <div>
+      <h2 class="sec">我的護照：<span id="bookN">0</span> 個章</h2>
+      <p class="lede">每完成一天，就從一座城市收到一個章。點章可以回到那一天。</p>
+      <div class="book" id="book"></div>
+    </div>
+    <div>
+      <h2 class="sec">徽章</h2>
+      <div class="badges" id="badges"></div>
+      <h2 class="sec" style="margin-top:28px;font-size:22px">每天提醒我</h2>
+      <p class="note" style="margin:0 0 10px">把每天的練習時間和7個重要日期（報名、考試、成績）加到手機行事曆，時間到手機會提醒。</p>
+      <div class="row"><label for="rTime">提醒時間</label><input type="time" id="rTime" value="20:30"><button class="play" id="icsBtn">產生行事曆提醒</button><a class="dl" id="icsLink" hidden>下載行事曆檔</a></div>
+      <p class="note" id="icsNote"></p>
+      <p class="note">iPhone 請用 Safari 開這個網頁再下載；如果是從主畫面打開 App，可能無法下載。</p>
+    </div>
   </div>
 </section>
 
@@ -230,8 +289,20 @@ textarea{width:100%;font:16px/1.5 inherit;font-family:inherit;margin-top:10px;pa
   <div class="wrap"><p class="ai">AI協作標示：本頁的學習菜單、練習題與航段設計由AI生成，題目為自編練習，非官方試題，題型只是模擬，實際題型與題數以官方說明為準。考試日期與規則請以語言訓練測驗中心官網公告為準。進度只存在這台裝置的瀏覽器。</p></div>
 </section>
 
+<div class="ov" id="ov" hidden role="dialog" aria-modal="true" aria-labelledby="ovTitle">
+  <div class="ovbox">
+    <div id="ovStamp" class="ovstamp"></div>
+    <h2 id="ovTitle">第 1 個章！</h2>
+    <p class="en" id="ovEn"></p><p id="ovZh"></p>
+    <div class="ovstats" id="ovStats"></div>
+    <div id="ovBadge"></div>
+    <button class="play" id="ovOk">收下這個章</button>
+  </div>
+</div>
+
 <script src="questions.js"></script>
 <script src="cloze.js"></script>
+<script src="questions2.js"></script>
 <script src="app.js"></script>
 
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
