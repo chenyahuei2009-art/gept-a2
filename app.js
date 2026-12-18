@@ -195,10 +195,38 @@ function itemHTML(it,n){
 }
 /* 口說自動評分：用手機內建語音辨識，僅供練習參考 */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition||null;
-S.sr=S.sr||{};
+S.sr=S.sr||{};S.srFail=S.srFail||{};
+const UA=navigator.userAgent||"";
+const ENV={ios:/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1),android:/Android/.test(UA),
+ inApp:/\bLine\/|FBAN|FBAV|FB_IAB|Instagram|MicroMessenger|KAKAOTALK/i.test(UA),samsung:/SamsungBrowser/.test(UA),
+ standalone:(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true,secure:window.isSecureContext!==false};
+const canRec=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
+const where=()=>ENV.inApp?"LINE 等 App 裡的內建瀏覽器":ENV.ios?(ENV.standalone?"iPhone 主畫面上的 App":/CriOS/.test(UA)?"iPhone 的 Chrome":"iPhone 的 Safari"):ENV.android?(ENV.samsung?"Android 的三星瀏覽器":ENV.standalone?"Android 主畫面上的 App":"Android 的 Chrome"):"電腦或其他瀏覽器";
+function fixSteps(kind){
+ if(ENV.inApp)return["LINE、Facebook 這類 App 裡的內建瀏覽器不能用麥克風。","點右上角 ⋮ 或分享鈕，選「以預設瀏覽器開啟」或「在瀏覽器中開啟」。",ENV.ios?"用 Safari 打開後，再照原本的方法加到主畫面。":"用 Chrome 打開後，再照原本的方法安裝 App。"];
+ if(ENV.ios){const st=[];
+  if(kind!=="sr")st.push("打開 iPhone「設定」→「Safari」→「麥克風」，選「允許」或「詢問」。","在 Safari 打開這個網址，點網址列左邊的圖示（ᴀA）→「網站設定」→「麥克風」→「允許」。");
+  if(kind!=="rec")st.push("評分要用 iPhone 的聽寫功能：「設定」→「一般」→「鍵盤」→ 打開「啟用聽寫」。","評分需要網路；如果打開聽寫後還是不行，改用 Safari 打開網址再試。");
+  st.push("改完設定後，把 App 完全關掉（從下往上滑，把它滑掉）再打開。");return st}
+ if(ENV.android){const st=[];
+  if(kind!=="sr")st.push(ENV.samsung?"三星瀏覽器：點 ≡ →「設定」→「網站和下載」→「網站權限」→「麥克風」，允許這個網址。":"在 Chrome 打開這個網址，點網址列左邊的圖示 →「權限」→ 打開「麥克風」。","也可以到 Chrome 的 ⋮ →「設定」→「網站設定」→「麥克風」，把 chenyahuei2009-art.github.io 改成允許。","手機「設定」→「應用程式」→「Chrome」→「權限」→「麥克風」，選「使用應用程式時允許」。");
+  if(kind!=="rec")st.push("評分要連網路，並用 Chrome（三星瀏覽器可能不支援）。","如果還是不行：到 Play 商店把「Google」App 更新到最新版，評分靠它辨識語音。");
+  st.push("改完設定後，把 App 關掉再打開。");return st}
+ return["請允許瀏覽器使用麥克風，評分建議用 Chrome。"]}
+const stepsHTML=k=>`<ol>${fixSteps(k).map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`;
+function recErr(e){const n=e&&e.name||"";
+ if(n==="NotAllowedError"||n==="SecurityError"||n==="PermissionDeniedError")return"麥克風沒有被允許";
+ if(n==="NotFoundError"||n==="DevicesNotFoundError")return"找不到麥克風";
+ if(n==="NotReadableError"||n==="AbortError"||n==="TrackStartError")return"麥克風被其他程式占用，先結束通話或關掉其他錄音 App";
+ return"錄音沒有啟動"+(n?"（"+n+"）":"")}
+const SRERR={"not-allowed":"麥克風或語音辨識沒有被允許","service-not-allowed":ENV.ios?"iPhone 要先打開「聽寫」功能":"這個瀏覽器不能用語音辨識","network":"評分需要網路，請連上網路再試","audio-capture":"麥克風被占用或收不到聲音","no-speech":"沒聽到聲音，靠近手機大聲一點再說","language-not-supported":"手機沒有英文語音辨識","bad-grammar":"語音辨識出錯，再按一次"};
+const hardSR=c=>c==="not-allowed"||c==="service-not-allowed"||c==="network"||c==="language-not-supported"||c==="audio-capture";
+function itemErr(key,msg,kind){const b=box.querySelector(`[data-sr="${key}"],[data-rec="${key}"],[data-nosr="${key}"],[data-norec="${key}"]`);if(!b)return;
+ const itm=b.closest(".item");let p=itm.querySelector(".micerr");if(!p){p=document.createElement("p");p.className="micerr";b.closest(".row").after(p)}
+ p.innerHTML=`${esc(msg)}。<a href="#mic" data-openmic="${kind}">看怎麼設定</a>`}
 const srKey=it=>sel+"|"+it.key;
-const srBtn=it=>SR&&!unitOk(it,0)?`<button class="play srb" data-sr="${esc(it.key)}"${locked()?" disabled":""}>開口評分</button>`:"";
-const manual=(it,label,heard)=>{const r=S.sr[srKey(it)],tries=r?r.n:0;if(SR&&tries<3)return"";return`<button class="ghost" data-done="${esc(it.key)}"${heard&&!locked()?"":" disabled"}>${SR?"辨識不出來？"+label:label}</button>`};
+const srBtn=it=>unitOk(it,0)?"":SR?`<button class="play srb" data-sr="${esc(it.key)}"${locked()?" disabled":""}>開口評分</button>`:`<button class="play srb" data-nosr="${esc(it.key)}"${locked()?" disabled":""}>開口評分</button>`;
+const manual=(it,label,heard)=>{const k=srKey(it),r=S.sr[k],tries=r?r.n:0,fails=S.srFail[k]||0;if(SR&&tries<3&&fails<2)return"";return`<button class="ghost" data-done="${esc(it.key)}"${heard&&!locked()?"":" disabled"}>${SR?"辨識不出來？"+label:label}</button>`};
 function srOut(it){const r=S.sr[srKey(it)];if(!r)return"";
  const words=r.marks?r.marks.map(([w,ok])=>`<span class="${ok?"wok":"wno"}">${esc(w)}</span>`).join(" "):"";
  return`<div class="score ${r.pass?"pass":""}"><b>${r.score}</b><span>${r.pass?"過關！":"再試一次"}・${esc(r.msg)}</span></div>${words?`<p class="words">${words}</p>`:""}<p class="tr">聽到的是：${esc(r.t||"（沒有辨識到聲音）")}</p>`}
@@ -215,25 +243,70 @@ function grade(it,alts){
  const t=alts.reduce((a,b)=>b.split(" ").length>a.split(" ").length?b:a,"");const n=norm(t).split(" ").filter(Boolean).length;
  const need=it.type==="PICS"?10:8,pass=n>=need,score=Math.min(100,Math.round(n/need*80+(pass?20:0)));
  return{t,score:score+"分",pass,msg:pass?`說了${n}個字，句子完整`:`說了${n}個字，試著用完整句子說到${need}個字以上`}}
-let recog=null;
+let recog=null,srTimer=null;
+function stopSR(){clearTimeout(srTimer);if(recog){try{recog.abort()}catch(e){}recog=null}}
+function srFail(it,code){const k=srKey(it);S.srFail[k]=(S.srFail[k]||0)+(hardSR(code)?2:1);S.heard[k]=1;save();renderPractice();itemErr(it.key,SRERR[code]||"沒聽清楚，再按一次","sr")}
 function startSR(b){
  const it=items.find(x=>x.key===b.dataset.sr);if(!it||locked())return;
- if(recog){try{recog.abort()}catch(e){}recog=null}
+ stopSR();if(mr&&mr.state==="recording")mr.stop();
  try{try{speechSynthesis.cancel()}catch(e){}
-  const r=new SR();recog=r;r.lang="en-US";r.interimResults=false;r.maxAlternatives=5;r.continuous=it.type!=="SAY";
-  const alts=[];let got=false;
+  const r=new SR();recog=r;r.lang="en-US";r.interimResults=false;r.maxAlternatives=5;r.continuous=it.type!=="SAY"&&!ENV.ios;
+  let alts=[],got=false,err=null,fin=false;
   b.textContent="請說…（說完再按一次）";b.classList.add("on");
-  b.onclick=()=>{try{r.stop()}catch(e){}};
-  r.onresult=e=>{got=true;for(let i=e.resultIndex;i<e.results.length;i++){const res=e.results[i];if(it.type==="SAY"){for(let a=0;a<res.length;a++)alts.push(res[a].transcript)}else{alts[0]=((alts[0]||"")+" "+res[0].transcript).trim()}}};
-  r.onerror=e=>{b.textContent=e.error==="not-allowed"?"請允許麥克風和語音辨識":"沒聽清楚，再按一次";b.classList.remove("on");b.onclick=null;recog=null};
-  r.onend=()=>{recog=null;if(!got&&!alts.length){if(b.isConnected){b.textContent="沒聽到聲音，再按一次";b.classList.remove("on");b.onclick=null}return}
+  const end=()=>{if(fin)return;fin=true;clearTimeout(srTimer);if(recog===r)recog=null;b.classList.remove("on");b.onclick=null;
+   if(!got&&!alts.length){if(err==="aborted"&&!b.dataset.wd)return;srFail(it,err&&err!=="aborted"?err:"no-speech");return}
    const g=grade(it,alts.length?alts:[""]),k=srKey(it),prev=S.sr[k];g.n=(prev?prev.n:0)+1;S.sr[k]=g;S.heard[k]=1;save();
    if(g.pass)setUnit(it.key,0,-1);else renderPractice()};
+  const halt=()=>{try{r.stop()}catch(e){}b.textContent="辨識中…";setTimeout(()=>{if(!fin){b.dataset.wd=1;try{r.abort()}catch(e){}end()}},4000)};
+  b.onclick=halt;
+  srTimer=setTimeout(halt,it.type==="SAY"?15000:30000);
+  r.onresult=e=>{got=true;const res=[...e.results];
+   if(it.type==="SAY"){alts=[];res.forEach(x=>{for(let a=0;a<x.length;a++)alts.push(x[a].transcript)})}
+   else{const joined=res.map(x=>x[0].transcript.trim()).join(" ").trim(),longest=res.reduce((m,x)=>x[0].transcript.length>m.length?x[0].transcript.trim():m,"");alts=[joined.length>=longest.length?joined:longest]}};
+  r.onerror=e=>{err=e.error||"unknown"};
+  r.onend=end;
   r.start();
- }catch(e){b.textContent="這個瀏覽器不支援語音評分";b.disabled=true}
+ }catch(e){b.classList.remove("on");b.onclick=null;srFail(it,"service-not-allowed")}
 }
-const canRec=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
-const rec=it=>canRec?`<button class="ghost" data-rec="${esc(it.key)}"${locked()?" disabled":""}>錄音</button><audio controls hidden preload="metadata" data-au="${esc(it.key)}"></audio><a class="dl" hidden data-dl="${esc(it.key)}">存到手機</a>`:"";
+const rec=it=>canRec?`<button class="ghost" data-rec="${esc(it.key)}"${locked()?" disabled":""}>錄音</button><audio controls hidden preload="metadata" data-au="${esc(it.key)}"></audio><a class="dl" hidden data-dl="${esc(it.key)}">存到手機</a>`:`<button class="ghost" data-norec="${esc(it.key)}"${locked()?" disabled":""}>錄音</button>`;
+
+/* 麥克風小幫手 */
+function micStatus(){const w=$("micWarn");
+ if(ENV.inApp){w.textContent="你現在是在 LINE 等 App 的內建瀏覽器裡，錄音和評分都不能用。請點右上角選單，改用"+(ENV.ios?"Safari":"Chrome")+"打開。";w.hidden=false}
+ else if(!ENV.secure){w.textContent="這個網址不是安全連線，手機不讓網頁用麥克風。請用 https 開頭的網址。";w.hidden=false}
+ else w.hidden=true;
+ const st=[`你正在用：${where()}`,`錄音功能：${canRec?"有":"這個瀏覽器沒有"}`,`評分功能：${SR?"有":"這個瀏覽器沒有"+(ENV.ios?"（請用 Safari 打開，並打開「聽寫」）":ENV.android?"（請用 Chrome 打開）":"")}`];
+ $("micBody").innerHTML=`<p class="note" style="margin:0">${st.map(esc).join("<br>")}</p>
+ <div class="row"><button class="ghost" id="tMic">1. 測試錄音（3秒）</button><button class="ghost" id="tSR"${SR?"":" disabled"}>2. 測試評分</button></div>
+ <div id="tOut"></div>
+ <p class="note" style="margin:12px 0 0"><b>不能錄音或評分時，照這幾步設定：</b></p>${stepsHTML("all")}`}
+async function testMic(){const o=$("tOut");stopSR();if(mr&&mr.state==="recording")mr.stop();
+ if(!canRec){o.innerHTML=`<p class="mres bad">這個瀏覽器不能錄音。</p>${stepsHTML("rec")}`;return}
+ o.innerHTML=`<p class="mres">請對手機說 "Hello, my name is…"，錄 3 秒…</p>`;
+ let stm;try{stm=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){o.innerHTML=`<p class="mres bad">${esc(recErr(e))}。</p>${stepsHTML("rec")}`;return}
+ let peak=0,ac=null;try{const AC=window.AudioContext||window.webkitAudioContext;ac=new AC();const src=ac.createMediaStreamSource(stm),an=ac.createAnalyser();an.fftSize=512;src.connect(an);const buf=new Uint8Array(an.fftSize);
+  const iv=setInterval(()=>{an.getByteTimeDomainData(buf);for(const v of buf)peak=Math.max(peak,Math.abs(v-128))},100);setTimeout(()=>clearInterval(iv),3100)}catch(e){peak=-1}
+ const type=["audio/mp4","audio/webm;codecs=opus","audio/webm"].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t));
+ let m;try{m=type?new MediaRecorder(stm,{mimeType:type}):new MediaRecorder(stm)}catch(e){stm.getTracks().forEach(t=>t.stop());o.innerHTML=`<p class="mres bad">${esc(recErr(e))}。</p>`;return}
+ const ch=[];m.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
+ m.onstop=()=>{stm.getTracks().forEach(t=>t.stop());try{ac&&ac.close()}catch(e){}
+  const blob=new Blob(ch,{type:m.mimeType||type||"audio/mp4"}),u=URL.createObjectURL(blob);
+  const quiet=peak>=0&&peak<4,ok=blob.size>0&&!quiet;
+  o.innerHTML=`<p class="mres ${ok?"ok":"bad"}">${blob.size===0?"錄到的檔案是空的，麥克風可能被其他 App 占用。":quiet?"麥克風有打開，但幾乎沒收到聲音。檢查是否接了耳機、手機殼擋住麥克風，或靠近一點再試。":"錄音正常！按播放聽聽看。"}</p><audio controls src="${u}" style="width:100%;margin-top:8px"></audio>`};
+ m.start(500);setTimeout(()=>{try{m.stop()}catch(e){}},3000)}
+function testSR(){const o=$("tOut");if(!SR){o.innerHTML=`<p class="mres bad">這個瀏覽器不能評分。</p>${stepsHTML("sr")}`;return}
+ stopSR();if(mr&&mr.state==="recording")mr.stop();try{speechSynthesis.cancel()}catch(e){}
+ o.innerHTML=`<p class="mres">請說 "Good morning, teacher."，說完稍等一下。</p>`;
+ let got="",err=null;try{const r=new SR();recog=r;r.lang="en-US";r.interimResults=false;r.continuous=false;
+  srTimer=setTimeout(()=>{try{r.stop()}catch(e){}},10000);
+  r.onresult=e=>{got=[...e.results].map(x=>x[0].transcript).join(" ")};
+  r.onerror=e=>{err=e.error};
+  let fin=false;const done=()=>{if(fin)return;fin=true;clearTimeout(srTimer);recog=null;o.innerHTML=got?`<p class="mres ok">評分功能正常！聽到的是："${esc(got)}"</p>`:`<p class="mres bad">${esc(SRERR[err]||"沒有辨識到聲音")}${err?"（"+esc(err)+"）":""}。</p>${stepsHTML("sr")}`};r.onend=done;
+  setTimeout(()=>{if(!fin){try{r.abort()}catch(e){}if(!err)err="no-speech";done()}},12000);
+  r.start()}catch(e){o.innerHTML=`<p class="mres bad">評分沒有啟動。</p>${stepsHTML("sr")}`}}
+document.addEventListener("click",e=>{const t=e.target;
+ if(t.id==="tMic")return testMic();if(t.id==="tSR")return testSR();
+ const a=t.closest&&t.closest("[data-openmic]");if(a){e.preventDefault();$("mic").open=true;$("mic").scrollIntoView({behavior:"smooth",block:"start"})}});
 
 /* ---------- 練習區 ---------- */
 let items=[],t0=null,tick=null;
@@ -298,6 +371,8 @@ box.addEventListener("click",e=>{
   return}
  if(b.dataset.rec)return toggleRec(b);
  if(b.dataset.sr&&!b.onclick)return startSR(b);
+ if(b.dataset.nosr){const it=items.find(x=>x.key===b.dataset.nosr);if(it){const k=srKey(it);if(!S.srFail[k]){S.srFail[k]=2;S.heard[k]=1;save();renderPractice()}}return itemErr(b.dataset.nosr,ENV.inApp?"內建瀏覽器不能評分，請改用"+(ENV.ios?"Safari":"Chrome")+"打開":"這個瀏覽器不能評分，可以先錄音自己聽，再按下面的按鈕過關","sr")}
+ if(b.dataset.norec)return itemErr(b.dataset.norec,ENV.inApp?"內建瀏覽器不能錄音，請改用"+(ENV.ios?"Safari":"Chrome")+"打開":"這個瀏覽器不能錄音","rec");
  if(b.dataset.lis){const inp=box.querySelector(`input.lisin[data-k="${b.dataset.lis}"]`),it=items.find(x=>x.key===b.dataset.lis);if(!inp||!it)return;const v=norm(inp.value);if(!v)return;
   const s=(S.ans[sel]||{})[it.key+":0"],tries=s&&s.c!==null&&s.c!==undefined?0:(s?(s.t||1)+1:1);
   const ok=v===norm(it.d.a);setUnit(it.key,0,ok?0:tries>1?2:1);const s2=S.ans[sel][it.key+":0"];s2.t=tries;save();return}
@@ -325,7 +400,7 @@ function loadRecs(){box.querySelectorAll("audio[data-au]").forEach(a=>showRec(a.
 let mr=null,chunks=[];
 async function toggleRec(b){
  if(mr&&mr.state==="recording"){mr.stop();return}
- const k=b.dataset.rec;
+ const k=b.dataset.rec;stopSR();
  try{const stm=await navigator.mediaDevices.getUserMedia({audio:true});
   const type=["audio/mp4","audio/webm;codecs=opus","audio/webm"].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t));
   mr=type?new MediaRecorder(stm,{mimeType:type}):new MediaRecorder(stm);chunks=[];
@@ -339,7 +414,7 @@ async function toggleRec(b){
    catch(e){const au=box.querySelector(`audio[data-au="${k}"]`);if(au){au.src=URL.createObjectURL(blob);au.hidden=false}if(live)live.textContent="重錄（這次沒存到）"}
   };
   mr.start(1000);b.textContent="停止錄音";b.classList.add("on");
- }catch(e){b.textContent="無法錄音，請允許麥克風"}
+ }catch(e){b.textContent="錄音";itemErr(k,recErr(e),"rec")}
 }
 
 /* ---------- 護照章與徽章 ---------- */
@@ -487,6 +562,6 @@ $("week").innerHTML=[1,2,3,4,5,6,0].map(w=>`<div><b>週${wk[w]}</b>${tmpl[w][0].
 $("prev").onclick=()=>go(sel-1);$("next").onclick=()=>go(sel+1);$("goToday").onclick=()=>go(todayI);
 $("toPractice").onclick=()=>$("practice").scrollIntoView({behavior:"smooth"});
 $("bankN").textContent=["PIC","VG","QA","DIA","RD","CLZ","SAY","ASK","WR","PARA","LIS"].reduce((n,k)=>n+B[k].length,0);
-renderRemind();renderDay();renderGrid();renderRoute();renderPractice();renderBook();
+renderRemind();renderDay();renderGrid();renderRoute();renderPractice();renderBook();micStatus();
 window.__gept={go,get sel(){return sel},S,itemsFor,estMin,todayI,grade,lcsMarks};
 }

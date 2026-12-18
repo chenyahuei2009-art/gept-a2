@@ -175,6 +175,15 @@ input[type=time]{font:19px inherit;font-family:inherit;padding:8px 10px;border:1
 .words{margin:8px 0 0;font-size:20px;line-height:1.6}
 .wok{color:#1c8a4a;font-weight:700}.wno{color:var(--red);font-weight:700;text-decoration:underline}
 .srb.on{background:var(--red)}
+.micwarn{margin:12px 0 0;padding:12px 14px;border-radius:12px;border:1px solid var(--red);background:color-mix(in srgb,var(--red) 8%,var(--card));font-weight:700}
+.mic{margin:12px 0 0;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 14px}
+.mic summary{cursor:pointer;padding:12px 0;font-weight:700;color:var(--sky);min-height:44px}
+.mic[open]{padding-bottom:14px}
+.mic .row{margin-top:8px}
+.mic ol{margin:8px 0 0;padding-left:1.4em}.mic li{margin:4px 0}
+.mres{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--pale)}
+.mres.ok{background:color-mix(in srgb,#1c8a4a 12%,var(--card))}.mres.bad{background:color-mix(in srgb,var(--red) 10%,var(--card))}
+.micerr{margin:10px 0 0;color:var(--red);font-weight:700}
 .lisin{font:19px inherit;font-family:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px;width:12em;max-width:100%}
 </style>
 </head>
@@ -220,8 +229,10 @@ input[type=time]{font:19px inherit;font-family:inherit;padding:8px 10px;border:1
   <div class="wrap">
     <div class="prac"><div><h2 class="sec" id="pTitle">今日練習</h2><p class="note" style="margin:0"><span id="pMeta"></span>・錯題本 <b id="wrongN">0</b> 題・題庫 <span id="bankN"></span> 組自編題</p></div><div class="timer" id="timer" hidden>計時 <span id="tVal">0:00</span></div></div>
     <div class="bar"><i id="pBar"></i></div>
+    <p class="micwarn" id="micWarn" hidden></p>
+    <details class="mic" id="mic"><summary>錄音或評分不能用？按這裡檢查麥克風</summary><div id="micBody"></div></details>
     <div class="items" id="items"></div>
-    <p class="note" style="margin-top:14px">聽力題用手機內建的英文語音播放，聲音依裝置而不同。選擇題答錯可以「再試一次」，答對才亮燈。聽力填空要把聽到的字打出來。口說題按「開口評分」，用手機的語音辨識打分數，朗讀70分、回答說到8個字以上就過關；評分只供練習參考，不等於官方評分。錄音存在這支手機裡，想留檔可以按「存到手機」。</p>
+    <p class="note" style="margin-top:14px">聽力題用手機內建的英文語音播放，聲音依裝置而不同。選擇題答錯可以「再試一次」，答對才亮燈。聽力填空要把聽到的字打出來。口說題按「開口評分」，用手機的語音辨識打分數，朗讀70分、回答說到8個字以上就過關；評分只供練習參考，不等於官方評分。錄音存在這支手機裡，想留檔可以按「存到手機」。錄音或評分不能用時，按練習區上方「錄音或評分不能用？」，可以測試麥克風並看設定方法；評分連續失敗兩次，會出現自己確認過關的按鈕。</p>
   </div>
 </section>
 
