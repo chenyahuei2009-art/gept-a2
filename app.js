@@ -521,19 +521,18 @@ function renderRoute(){
  const pos=i=>{const a=i<=N1?0:N1,b=i<=N1?N1:N2,h=i<=N1?H*.62:H*.38,t=(i-a)/(b-a),cx=(x(a)+x(b))/2,cy=y0-h;
   return[(1-t)**2*x(a)+2*(1-t)*t*cx+t*t*x(b),(1-t)**2*y0+2*(1-t)*t*cy+t*t*y0]};
  const [px,py]=pos(todayI);
- const dots=Object.keys(S.done).map(Number).filter(i=>i<=N2).map(i=>{const [a,b]=pos(i);return`<circle cx="${a}" cy="${b}" r="3" fill="#ffd2c8"/>`}).join("");
+ const dots=Object.keys(S.done).map(Number).filter(i=>i<=N2).map(i=>{const [a,b]=pos(i);return`<circle cx="${a}" cy="${b}" r="3" class="dot"/>`}).join("");
  const reg=pos(idx(REG));
  route.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="從今天到考試日的航線">
- <style>#route text{font:600 16px "Noto Sans TC",sans-serif;fill:#fff;paint-order:stroke;stroke:#1f5fe0;stroke-width:4px}</style>
- <path d="${arc(0,N1,H*.62)}" fill="none" stroke="#9fbcff" stroke-width="2" stroke-dasharray="6 6"/>
- <path d="${arc(N1,N2,H*.38)}" fill="none" stroke="#9fbcff" stroke-width="2" stroke-dasharray="2 6"/>
- <line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="#ffffff" stroke-opacity=".35"/>
+ <path d="${arc(0,N1,H*.62)}" class="arc" stroke-dasharray="6 6"/>
+ <path d="${arc(N1,N2,H*.38)}" class="arc" stroke-dasharray="2 6"/>
+ <line x1="0" x2="${W}" y1="${y0}" y2="${y0}" class="base"/>
  ${dots}
- <circle cx="${reg[0]}" cy="${reg[1]}" r="6" fill="#ffd2c8"/><text x="${reg[0]}" y="${reg[1]-12}" text-anchor="middle">3/15 報名</text>
- <circle cx="${x(0)}" cy="${y0}" r="6" fill="#fff"/><text x="${x(0)}" y="${y0+26}">12/2 起飛</text>
- <circle cx="${x(N1)}" cy="${y0}" r="9" fill="#e0442b" stroke="#fff" stroke-width="3"/><text x="${x(N1)}" y="${y0+26}" text-anchor="middle">6/13${W<560?"":" 聽讀"}</text>
- <circle cx="${x(N2)}" cy="${y0}" r="6" fill="#ffd2c8"/><text x="${x(N2)}" y="${y0+26}" text-anchor="end">9/11${W<560?"":" 說寫"}</text>
- <g transform="translate(${px},${py}) rotate(${todayI<N1?-8:8})"><path d="M-16,0 L14,-3 Q20,0 14,3 Z M-2,-2 L-8,-14 L-3,-14 L6,-2 Z M-2,2 L-8,14 L-3,14 L6,2 Z M-14,-1 L-18,-8 L-15,-8 L-10,-1 Z" fill="#fff"/></g>
+ <circle cx="${reg[0]}" cy="${reg[1]}" r="6" class="dot"/><text x="${reg[0]}" y="${reg[1]-12}" text-anchor="middle">3/15 報名</text>
+ <circle cx="${x(0)}" cy="${y0}" r="6" class="ink"/><text x="${x(0)}" y="${y0+26}">12/2 起飛</text>
+ <circle cx="${x(N1)}" cy="${y0}" r="9" class="ex"/><text x="${x(N1)}" y="${y0+26}" text-anchor="middle">6/13${W<560?"":" 聽讀"}</text>
+ <circle cx="${x(N2)}" cy="${y0}" r="6" class="dot"/><text x="${x(N2)}" y="${y0+26}" text-anchor="end">9/11${W<560?"":" 說寫"}</text>
+ <g transform="translate(${px},${py}) rotate(${todayI<N1?-8:8})"><path d="M-16,0 L14,-3 Q20,0 14,3 Z M-2,-2 L-8,-14 L-3,-14 L6,-2 Z M-2,2 L-8,14 L-3,14 L6,2 Z M-14,-1 L-18,-8 L-15,-8 L-10,-1 Z" class="ink"/></g>
  </svg>`;
 }
 const ro=new ResizeObserver(renderRoute);ro.observe(route);

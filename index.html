@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#1f5fe0">
+<meta name="theme-color" content="#fff1b3">
 <meta name="description" content="以2027年6月13日全民英檢初級聽讀為目標，每天10分鐘的學習菜單。">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="英檢初級">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta property="og:title" content="每天十分鐘，飛到英檢初級">
 <meta property="og:description" content="2027全民英檢初級備考：每天十幾分鐘，每題亮燈收集護照章，倒數提醒與錯題本。">
 <title>英檢初級登機證</title>
@@ -24,23 +24,23 @@ html{-webkit-text-size-adjust:100%}:root{padding:env(safe-area-inset-top,0px) 0 
 /* VOICE everyday, warm and steady
    IDEA a boarding pass: she flies often; exam day is the landing, every 10-minute day is a stamp
    PICTURE flight route band from today to 6/13 (聽讀) with a second leg to 9/11 (說寫), plane at today's position
-   COLOUR white ground, cobalt sky field, pale sky support, stamp red accent
+   COLOUR pale butter ground, cobalt ink and buttons, stamp red accent
    TYPE Barlow Condensed for flight-board figures + Noto Sans TC
    LAYOUT laptop: cobalt band with title + countdown left, route full width beneath; today's card and the stamp grid side by side. phone: stacked, route inside first screen */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1424);--ink:light-dark(#13202b,#e8eefb);--mute:light-dark(#536273,#9fb0c8);--sky:light-dark(#1f5fe0,#2c63d8);--pale:light-dark(#e4edff,#16233d);--line:light-dark(#c9d6ee,#2a3a5a);--red:#e0442b;--card:light-dark(#ffffff,#111c31)}
+:root{color-scheme:light dark;--bg:light-dark(#fffbea,#17150d);--ink:light-dark(#1d2230,#f3eedb);--mute:light-dark(#5e5a44,#bdb595);--sky:light-dark(#1f5fe0,#4f86ff);--pale:light-dark(#fcefc0,#2c2814);--line:light-dark(#eadb9f,#423b22);--red:#e0442b;--card:light-dark(#fffef8,#201d12);--hero:light-dark(#fff1b3,#2b2610);--hink:light-dark(#173b9c,#ffe8a3);--hmute:light-dark(#5b5326,#d9cc9a);--arc:light-dark(#d29f22,#c9a23a);--hdot:light-dark(#f08a74,#ffb3a3)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font:19px/1.6 "Noto Sans TC",system-ui,sans-serif;margin:0;overflow-x:clip}
 .band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1240px;margin:0 auto}
-.hero{background:var(--sky);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.2rem);padding-bottom:0}
+.hero{background:var(--hero);color:var(--hink);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.2rem);padding-bottom:0}
 .top{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:end}
 h1{font-size:clamp(34px,5vw,54px);line-height:1.1;letter-spacing:-.02em;margin:0 0 8px;font-weight:900}
-.sub{margin:0;max-width:34em;color:#dce7ff}
+.sub{margin:0;max-width:34em;color:var(--hmute)}
 .count{text-align:right}
 .count b{display:block;font:800 clamp(77px,9vw,104px)/.9 "Barlow Condensed",sans-serif}
-.count span{color:#dce7ff;font-size:18px}
+.count span{color:var(--hmute);font-size:18px}
 .fig{position:relative;height:190px;margin-top:18px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;align-items:start}
@@ -129,19 +129,19 @@ th{color:var(--mute);font-weight:400}
 .dl{color:var(--sky);font-size:18px;font-weight:700}
 textarea{width:100%;font:19px/1.5 inherit;font-family:inherit;margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .remind{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-top:20px}
-.rm{background:rgba(255,255,255,.12);border-radius:12px;padding:10px 14px}
+.rm{background:light-dark(rgba(255,255,255,.65),rgba(255,255,255,.06));border-radius:12px;padding:10px 14px}
 .rm b{display:block;font:800 41px/1 "Barlow Condensed",sans-serif}
-.rm span{font-size:17px;color:#dce7ff}
-.rm.hot{background:#e0442b}
+.rm span{font-size:17px;color:var(--hmute)}
+.rm.hot{background:#e0442b;color:#fff}.rm.hot span{color:#ffe3dc}
 .todayline{margin:12px 0 0;font-weight:700}
 .lightbox{margin-top:14px;padding-right:96px}
 .lights{display:flex;flex-wrap:wrap;gap:6px}
 .lights i{width:16px;height:16px;border-radius:50%;background:var(--pale);border:2px solid var(--line);transition:all .3s}
-.lights i.on{background:#f5b301;border-color:#f5b301;box-shadow:0 0 8px #f5b30199}
+.lights i.on{background:#f5b301;border-color:#c98a00;box-shadow:0 0 8px #f5b30199}
 .tips{list-style:none;padding:0;margin:14px 0 0;padding-right:96px}
 .tips li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:18px}
 .lamp{width:14px;height:14px;border-radius:50%;background:var(--pale);border:2px solid var(--line);flex:none}
-.lamp.on{background:#f5b301;border-color:#f5b301;box-shadow:0 0 8px #f5b30199}
+.lamp.on{background:#f5b301;border-color:#c98a00;box-shadow:0 0 8px #f5b30199}
 .fb.bad{color:var(--red)}
 .retry{background:var(--red);color:#fff;border:0;padding:6px 16px;margin-top:8px;font-weight:700}
 button:disabled{opacity:.55;cursor:default}
@@ -175,6 +175,8 @@ input[type=time]{font:19px inherit;font-family:inherit;padding:8px 10px;border:1
 .words{margin:8px 0 0;font-size:20px;line-height:1.6}
 .wok{color:#1c8a4a;font-weight:700}.wno{color:var(--red);font-weight:700;text-decoration:underline}
 .srb.on{background:var(--red)}
+#route text{font:600 16px "Noto Sans TC",sans-serif;fill:var(--hink);paint-order:stroke;stroke:var(--hero);stroke-width:4px}
+#route .arc{fill:none;stroke:var(--arc);stroke-width:2.5}#route .base{stroke:var(--hink);stroke-opacity:.2}#route .dot{fill:var(--hdot)}#route .ink{fill:var(--hink)}#route .ex{fill:#e0442b;stroke:var(--hero);stroke-width:3}
 .micwarn{margin:12px 0 0;padding:12px 14px;border-radius:12px;border:1px solid var(--red);background:color-mix(in srgb,var(--red) 8%,var(--card));font-weight:700}
 .mic{margin:12px 0 0;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 14px}
 .mic summary{cursor:pointer;padding:12px 0;font-weight:700;color:var(--sky);min-height:44px}
